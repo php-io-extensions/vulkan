@@ -854,8 +854,8 @@ bool vulkan_arg_handles(zval *list, zend_long count, uint32_t count_arg, uint32_
 	return true;
 }
 
-/* The C array of int list argument list_arg, converted by convert. */
-static bool vulkan_arg_ints(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, size_t size, vulkan_item_fn convert, void **out, vulkan_scratch *scratch)
+/* The C array of scalar list argument list_arg, converted by convert; what names the items' PHP type. */
+static bool vulkan_arg_ints(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, size_t size, vulkan_item_fn convert, const char *what, void **out, vulkan_scratch *scratch)
 {
 	zval *items;
 	uint32_t n, i;
@@ -871,7 +871,7 @@ static bool vulkan_arg_ints(zval *list, zend_long count, uint32_t count_arg, uin
 	stored = vulkan_scratch_alloc(scratch, size * n);
 	for (i = 0; i < n; i++) {
 		if (!convert(&items[i], stored + (size_t) i * size)) {
-			zend_argument_type_error(list_arg, "must be a list of int");
+			zend_argument_type_error(list_arg, "must be a list of %s", what);
 			efree(items);
 			return false;
 		}
@@ -883,12 +883,17 @@ static bool vulkan_arg_ints(zval *list, zend_long count, uint32_t count_arg, uin
 
 bool vulkan_arg_u32s(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, uint32_t **out, vulkan_scratch *scratch)
 {
-	return vulkan_arg_ints(list, count, count_arg, list_arg, sizeof(uint32_t), vulkan_item_u32, (void **) out, scratch);
+	return vulkan_arg_ints(list, count, count_arg, list_arg, sizeof(uint32_t), vulkan_item_u32, "int", (void **) out, scratch);
 }
 
 bool vulkan_arg_u64s(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, uint64_t **out, vulkan_scratch *scratch)
 {
-	return vulkan_arg_ints(list, count, count_arg, list_arg, sizeof(uint64_t), vulkan_item_u64, (void **) out, scratch);
+	return vulkan_arg_ints(list, count, count_arg, list_arg, sizeof(uint64_t), vulkan_item_u64, "int", (void **) out, scratch);
+}
+
+bool vulkan_arg_floats(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, float **out, vulkan_scratch *scratch)
+{
+	return vulkan_arg_ints(list, count, count_arg, list_arg, sizeof(float), vulkan_item_float, "float", (void **) out, scratch);
 }
 
 bool vulkan_arg_struct(zval *zv, zend_class_entry *ce, vulkan_from_fn from, void *dst, vulkan_scratch *scratch)

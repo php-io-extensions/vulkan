@@ -1,7 +1,7 @@
 # ext-vulkan
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/vulkan/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/vulkan/actions/workflows/ci.yml)
-[![Vulkan API](https://img.shields.io/badge/Vulkan_API-17.4%25_%28105%2F605%29-blue?style=flat-square)](SUPPORT.md)
+[![Vulkan API](https://img.shields.io/badge/Vulkan_API-19.0%25_%28115%2F605%29-blue?style=flat-square)](SUPPORT.md)
 
 1:1 PHP bindings of Vulkan: instance and device, memory, images, buffers, render
 passes, pipelines, descriptors, commands, sync, surfaces and swapchains, and the
@@ -58,10 +58,15 @@ translations:
 - `VkBool32` is `bool`.
 - `pAllocator` and `pipelineCache` are `int` addresses; `0` is `NULL`.
 - SPIR-V is `VkShaderModuleCreateInfo::$codeSize` plus the string `$pCode`.
-  Push constants are a string.
+- The `const void *` data of `vkCmdPushConstants` (`$pValues`) and
+  `vkCmdUpdateBuffer` (`$pData`) is `string|int|array`: a string's bytes, an
+  `int` address (trusted, and read for the size given), or a list of floats
+  written as 32-bit floats in order. The size stays in bytes. A string or a
+  list holding fewer bytes than the size is refused; Vulkan reads the first
+  size bytes of a longer one.
 - Results are the `VkResult` int, as in C.
 - `vkMapMemory` writes the mapped address to `$ppData` (`int`). Host data moves
-  through `vkCmdUpdateBuffer` (a string, at most 65,536 bytes a call) and the
+  through `vkCmdUpdateBuffer` (at most 65,536 bytes a call) and the
   host image copies: `vkCopyMemoryToImage` takes strings, and
   `vkCopyImageToMemory` fills the `$pHostPointer` string of each region (give
   it a string of the size to read). `vkTransitionImageLayout` moves an image to

@@ -453,7 +453,7 @@ function vkCmdBindIndexBuffer(VkCommandBuffer $commandBuffer, VkBuffer $buffer, 
 
 function vkCmdBindDescriptorSets(VkCommandBuffer $commandBuffer, int $pipelineBindPoint, VkPipelineLayout $layout, int $firstSet, int $descriptorSetCount, array $pDescriptorSets, int $dynamicOffsetCount, array $pDynamicOffsets): void {}
 
-function vkCmdUpdateBuffer(VkCommandBuffer $commandBuffer, VkBuffer $dstBuffer, int $dstOffset, int $dataSize, string $pData): void {}
+function vkCmdUpdateBuffer(VkCommandBuffer $commandBuffer, VkBuffer $dstBuffer, int $dstOffset, int $dataSize, string|int|array $pData): void {}
 
 function vkCopyMemoryToImage(VkDevice $device, VkCopyMemoryToImageInfo $pCopyMemoryToImageInfo): int {}
 
@@ -461,9 +461,13 @@ function vkCopyImageToMemory(VkDevice $device, VkCopyImageToMemoryInfo $pCopyIma
 
 function vkTransitionImageLayout(VkDevice $device, int $transitionCount, array $pTransitions): int {}
 
-function vkCmdPushConstants(VkCommandBuffer $commandBuffer, VkPipelineLayout $layout, int $stageFlags, int $offset, int $size, string $pValues): void {}
+function vkCmdPushConstants(VkCommandBuffer $commandBuffer, VkPipelineLayout $layout, int $stageFlags, int $offset, int $size, string|int|array $pValues): void {}
 
 function vkCmdDraw(VkCommandBuffer $commandBuffer, int $vertexCount, int $instanceCount, int $firstVertex, int $firstInstance): void {}
+
+function vkCmdDrawIndirect(VkCommandBuffer $commandBuffer, VkBuffer $buffer, int $offset, int $drawCount, int $stride): void {}
+
+function vkCmdExecuteCommands(VkCommandBuffer $commandBuffer, int $commandBufferCount, array $pCommandBuffers): void {}
 
 function vkCmdDispatch(VkCommandBuffer $commandBuffer, int $groupCountX, int $groupCountY, int $groupCountZ): void {}
 

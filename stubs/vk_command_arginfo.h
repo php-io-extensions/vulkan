@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: f04552470ff7dfc225df004b37b8e8971d6446d3 */
+ * Stub hash: 0b224346c60b385dd38c07874cc0a832eabd0c6a */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCreateCommandPool, 0, 4, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
@@ -108,7 +108,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdUpdateBuffer, 0, 5, IS_VOID
 	ZEND_ARG_OBJ_INFO(0, dstBuffer, VkBuffer, 0)
 	ZEND_ARG_TYPE_INFO(0, dstOffset, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, dataSize, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, pData, IS_STRING, 0)
+	ZEND_ARG_TYPE_MASK(0, pData, MAY_BE_STRING|MAY_BE_LONG|MAY_BE_ARRAY, NULL)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCopyMemoryToImage, 0, 2, IS_LONG, 0)
@@ -133,7 +133,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdPushConstants, 0, 6, IS_VOI
 	ZEND_ARG_TYPE_INFO(0, stageFlags, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, size, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, pValues, IS_STRING, 0)
+	ZEND_ARG_TYPE_MASK(0, pValues, MAY_BE_STRING|MAY_BE_LONG|MAY_BE_ARRAY, NULL)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDraw, 0, 5, IS_VOID, 0)
@@ -142,6 +142,20 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDraw, 0, 5, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, instanceCount, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, firstVertex, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, firstInstance, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDrawIndirect, 0, 5, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
+	ZEND_ARG_OBJ_INFO(0, buffer, VkBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, drawCount, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, stride, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdExecuteCommands, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, commandBufferCount, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, pCommandBuffers, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDispatch, 0, 4, IS_VOID, 0)
@@ -162,13 +176,7 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_vkCmdDrawMeshTasksEXT arginfo_vkCmdDispatch
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDrawMeshTasksIndirectEXT, 0, 5, IS_VOID, 0)
-	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
-	ZEND_ARG_OBJ_INFO(0, buffer, VkBuffer, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, drawCount, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, stride, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+#define arginfo_vkCmdDrawMeshTasksIndirectEXT arginfo_vkCmdDrawIndirect
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDrawMeshTasksIndirectCountEXT, 0, 7, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
@@ -375,6 +383,8 @@ ZEND_FUNCTION(vkCopyImageToMemory);
 ZEND_FUNCTION(vkTransitionImageLayout);
 ZEND_FUNCTION(vkCmdPushConstants);
 ZEND_FUNCTION(vkCmdDraw);
+ZEND_FUNCTION(vkCmdDrawIndirect);
+ZEND_FUNCTION(vkCmdExecuteCommands);
 ZEND_FUNCTION(vkCmdDispatch);
 ZEND_FUNCTION(vkCmdDrawIndexed);
 ZEND_FUNCTION(vkCmdDrawMeshTasksEXT);
@@ -442,6 +452,8 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(vkTransitionImageLayout, arginfo_vkTransitionImageLayout)
 	ZEND_FE(vkCmdPushConstants, arginfo_vkCmdPushConstants)
 	ZEND_FE(vkCmdDraw, arginfo_vkCmdDraw)
+	ZEND_FE(vkCmdDrawIndirect, arginfo_vkCmdDrawIndirect)
+	ZEND_FE(vkCmdExecuteCommands, arginfo_vkCmdExecuteCommands)
 	ZEND_FE(vkCmdDispatch, arginfo_vkCmdDispatch)
 	ZEND_FE(vkCmdDrawIndexed, arginfo_vkCmdDrawIndexed)
 	ZEND_FE(vkCmdDrawMeshTasksEXT, arginfo_vkCmdDrawMeshTasksEXT)

@@ -1,5 +1,10 @@
 # Log
 
+## 2026-11-29
+
+* **`vkCmdDrawIndirect`** and **`vkCmdExecuteCommands`** are bound, every parameter as C; `pCommandBuffers` is a list of `VkCommandBuffer` beside its count.
+* **`vkCmdPushConstants` `$pValues`** and **`vkCmdUpdateBuffer` `$pData`** are `string|int|array`: a string, a trusted address, or a list of floats written as 32-bit floats ([structs](architecture/structs.md)). The list goes through `vulkan_arg_ints` (a `bindings.json` `marshal` helper), which now names the items' PHP type in its `TypeError`; no new refusal site and no `bindings.json` change. `tests/CommandDataTest.php` reads back what the device wrote from each form and from both new commands. `SUPPORT.md` regenerated: it also marks calls bound since 2026-11-14. Homebrew 8.4 ZTS (M1 Pro, MoltenVK): 76 passed, 14 skipped; installed NTS and ZTS.
+
 ## 2026-11-18
 
 * **`vkGetPhysicalDeviceImageFormatProperties`** and **`VkImageFormatProperties`** are bound (`maxExtent` is a nested `VkExtent3D`; no `__construct`, since the guard wants every field as a parameter or a `bindings.json` glue entry, and the struct only ever comes from the call). The call returns the `VkResult` and zeroes the struct on `VK_ERROR_FORMAT_NOT_SUPPORTED`. Measured on lavapipe (Mesa 26.3, `llvmpipe (LLVM 23.1.5, 128 bits)`) for `R8G8B8A8_UNORM` and `B8G8R8A8_UNORM`, 2D, usage `COLOR_ATTACHMENT | TRANSFER_DST | TRANSFER_SRC`: `LINEAR` answers `VK_SUCCESS` with `sampleCounts` 0x01 (1 sample only) with or without the `MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED` image flag, `OPTIMAL` answers `VK_SUCCESS` with `sampleCounts` 0x0d (1, 4 and 8) with or without it; and the `LINEAR` image with the flag still antialiases through a 4-sample subpass (25 partial pixels in the 16 x 16 test).
