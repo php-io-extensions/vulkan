@@ -174,14 +174,19 @@ bool vk_VkMemoryToImageCopy_from(zend_object *obj, void *raw, vulkan_scratch *sc
 	memset(dst, 0, sizeof(*dst));
 	dst->sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
-	/* a typed string property: always a string */
+	/* a typed string|int property: the bytes, or the address Vulkan reads in place */
 	held = zend_read_property(obj->ce, obj, "pHostPointer", sizeof("pHostPointer") - 1, 0, NULL);
-	dst->pHostPointer = Z_STRVAL_P(held);
 	if (!vulkan_u32(obj, "memoryRowLength", &dst->memoryRowLength)
 		|| !vulkan_u32(obj, "memoryImageHeight", &dst->memoryImageHeight)
 		|| !vulkan_nested(obj, "imageSubresource", vulkan_ce_VkImageSubresourceLayers, vk_VkImageSubresourceLayers_from, &dst->imageSubresource, scratch)
 		|| !vulkan_nested(obj, "imageOffset", vulkan_ce_VkOffset3D, vk_VkOffset3D_from, &dst->imageOffset, scratch)
 		|| !vulkan_nested(obj, "imageExtent", vulkan_ce_VkExtent3D, vk_VkExtent3D_from, &dst->imageExtent, scratch)) return false;
+	if (Z_TYPE_P(held) == IS_LONG) {
+		if (!vulkan_arg_address(Z_LVAL_P(held), 0, "VkMemoryToImageCopy::$pHostPointer")) return false;
+		dst->pHostPointer = (const void *) (uintptr_t) Z_LVAL_P(held);
+		return true;
+	}
+	dst->pHostPointer = Z_STRVAL_P(held);
 	/* at least one byte a texel: the bytes Vulkan reads are never fewer than the texels of the region */
 	return vulkan_bytes_length(Z_STRLEN_P(held), (size_t) dst->imageExtent.width * dst->imageExtent.height * dst->imageExtent.depth, 0, "VkMemoryToImageCopy::$pHostPointer");
 }
@@ -200,7 +205,7 @@ void vk_VkImageCopy_to(const void *raw, zval *rv) { (void) raw; object_init_ex(r
 
 void vk_VkMemoryToImageCopy_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkMemoryToImageCopy); }
 
-/* The region's bytes are filled by Vulkan: a copy of the caller's string (its length is the size to read) in scratch; vkCopyImageToMemory() puts them back in the property. */
+/* The region's bytes are filled by Vulkan: at an address, in place; for a string, a copy of it (its length is the size to read) in scratch, which vkCopyImageToMemory() puts back in the property. */
 bool vk_VkImageToMemoryCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)
 {
 	VkImageToMemoryCopy *dst = raw;
@@ -214,8 +219,13 @@ bool vk_VkImageToMemoryCopy_from(zend_object *obj, void *raw, vulkan_scratch *sc
 		|| !vulkan_nested(obj, "imageSubresource", vulkan_ce_VkImageSubresourceLayers, vk_VkImageSubresourceLayers_from, &dst->imageSubresource, scratch)
 		|| !vulkan_nested(obj, "imageOffset", vulkan_ce_VkOffset3D, vk_VkOffset3D_from, &dst->imageOffset, scratch)
 		|| !vulkan_nested(obj, "imageExtent", vulkan_ce_VkExtent3D, vk_VkExtent3D_from, &dst->imageExtent, scratch)) return false;
-	/* a typed string property: always a string */
+	/* a typed string|int property: an address Vulkan writes in place, or the string to fill */
 	held = zend_read_property(obj->ce, obj, "pHostPointer", sizeof("pHostPointer") - 1, 0, NULL);
+	if (Z_TYPE_P(held) == IS_LONG) {
+		if (!vulkan_arg_address(Z_LVAL_P(held), 0, "VkImageToMemoryCopy::$pHostPointer")) return false;
+		dst->pHostPointer = (void *) (uintptr_t) Z_LVAL_P(held);
+		return true;
+	}
 	if (!vulkan_bytes_length(Z_STRLEN_P(held), (size_t) dst->imageExtent.width * dst->imageExtent.height * dst->imageExtent.depth, 0, "VkImageToMemoryCopy::$pHostPointer")) return false;
 	bytes = vulkan_scratch_alloc(scratch, Z_STRLEN_P(held) ? Z_STRLEN_P(held) : 1);
 	memcpy(bytes, Z_STRVAL_P(held), Z_STRLEN_P(held));
@@ -280,6 +290,25 @@ bool vk_VkPhysicalDeviceHostImageCopyFeatures_from(zend_object *obj, void *raw, 
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &next, scratch, visited)) return false;
 	dst->pNext = (void *) next;
 	return vulkan_bool32(obj, "hostImageCopy", &dst->hostImageCopy);
+}
+
+/* Output only: the counts the caller set size the layout lists the device writes into (C's two calls). */
+bool vk_VkPhysicalDeviceHostImageCopyProperties_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)
+{
+	VkPhysicalDeviceHostImageCopyProperties *dst = raw;
+	const void *next = NULL;
+	memset(dst, 0, sizeof(*dst));
+	dst->sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_PROPERTIES;
+	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &next, scratch, visited)) return false;
+	dst->pNext = (void *) next;
+	if (!vulkan_u32(obj, "copySrcLayoutCount", &dst->copySrcLayoutCount) || !vulkan_u32(obj, "copyDstLayoutCount", &dst->copyDstLayoutCount)) return false;
+	if (dst->copySrcLayoutCount > 0) {
+		dst->pCopySrcLayouts = vulkan_scratch_alloc(scratch, sizeof(VkImageLayout) * dst->copySrcLayoutCount);
+	}
+	if (dst->copyDstLayoutCount > 0) {
+		dst->pCopyDstLayouts = vulkan_scratch_alloc(scratch, sizeof(VkImageLayout) * dst->copyDstLayoutCount);
+	}
+	return true;
 }
 
 bool vk_VkImageBlit_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)

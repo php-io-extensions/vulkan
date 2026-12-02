@@ -2,12 +2,6 @@
 
 declare(strict_types=1);
 
-/** RGBA8 pixel at (x, y) of a tightly packed 8-wide image; Vulkan rows run top-down. */
-function pixelAt(string $bytes, int $x, int $y): string
-{
-    return bin2hex(substr($bytes, ($y * 8 + $x) * 4, 4));
-}
-
 it('fills a triangle by stencil-then-cover into a 4x image, resolves in the pass, blits, copies out and reads back', function (): void {
     [, , $device] = gpu();
     $pass = msaaRenderPass();

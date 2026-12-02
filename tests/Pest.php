@@ -440,6 +440,12 @@ function requireHostCopy(): void
  *
  * @return array{VkImage, VkDeviceMemory}
  */
+/** RGBA8 pixel at (x, y) of a tightly packed 8-wide image; Vulkan rows run top-down. */
+function pixelAt(string $bytes, int $x, int $y): string
+{
+    return bin2hex(substr($bytes, ($y * 8 + $x) * 4, 4));
+}
+
 function hostImage2D(int $w, int $h, int $usage): array
 {
     requireHostCopy();

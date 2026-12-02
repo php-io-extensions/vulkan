@@ -59,17 +59,17 @@ translations:
 - `pAllocator` and `pipelineCache` are `int` addresses; `0` is `NULL`.
 - SPIR-V is `VkShaderModuleCreateInfo::$codeSize` plus the string `$pCode`.
 - The `const void *` data of `vkCmdPushConstants` (`$pValues`) and
-  `vkCmdUpdateBuffer` (`$pData`) is `string|int|array`: a string's bytes, an
-  `int` address (trusted, and read for the size given), or a list of floats
-  written as 32-bit floats in order. The size stays in bytes. A string or a
-  list holding fewer bytes than the size is refused; Vulkan reads the first
-  size bytes of a longer one.
+  `vkCmdUpdateBuffer` (`$pData`) is `string|int`: a string's bytes, or an
+  `int` address (trusted, and read for the size given; 0 is refused). The size stays in
+  bytes. A string holding fewer bytes than the size is refused; Vulkan reads
+  the first size bytes of a longer one.
 - Results are the `VkResult` int, as in C.
 - `vkMapMemory` writes the mapped address to `$ppData` (`int`). Host data moves
   through `vkCmdUpdateBuffer` (at most 65,536 bytes a call) and the
-  host image copies: `vkCopyMemoryToImage` takes strings, and
-  `vkCopyImageToMemory` fills the `$pHostPointer` string of each region (give
-  it a string of the size to read). `vkTransitionImageLayout` moves an image to
+  host image copies. A region's `$pHostPointer` is a string or an address:
+  `vkCopyMemoryToImage` reads the string's bytes or the bytes at the address,
+  and `vkCopyImageToMemory` fills the string (give it a string of the size to
+  read) or writes at the address in place. The address 0 is refused. `vkTransitionImageLayout` moves an image to
   the layout a host copy needs. They need Vulkan 1.4, the `hostImageCopy`
   feature (chain `VkPhysicalDeviceHostImageCopyFeatures` into
   `VkDeviceCreateInfo`), and images made with `VK_IMAGE_USAGE_HOST_TRANSFER_BIT`.
@@ -228,7 +228,8 @@ Create the image with `VK_IMAGE_USAGE_HOST_TRANSFER_BIT`, move it to
 `VK_IMAGE_LAYOUT_GENERAL` with `vkTransitionImageLayout`, and read it with
 `vkCopyImageToMemory` once the queue is idle: a `VkImageToMemoryCopy` region
 holds a string of `width * height * 4` bytes in `$pHostPointer`, and the call
-puts the pixels in it.
+puts the pixels in it; or it holds the address of that many bytes, such as
+mapped host-visible memory from `vkMapMemory`, and the call writes them there.
 
 ## Testing
 

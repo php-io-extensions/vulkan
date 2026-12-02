@@ -185,7 +185,8 @@ final class VkMemoryToImageCopy
 {
     public ?object $pNext = null;
 
-    public string $pHostPointer = '';
+    /** The bytes of the region as a string, or the address Vulkan reads them from in place (trusted; 0 is refused). */
+    public string|int $pHostPointer = '';
 
     public int $memoryRowLength = 0;
 
@@ -205,8 +206,11 @@ final class VkImageToMemoryCopy
 {
     public ?object $pNext = null;
 
-    /** The bytes of the region: the caller gives a string of the size to read, vkCopyImageToMemory() fills it. */
-    public string $pHostPointer = '';
+    /**
+     * The bytes of the region: a string of the size to read, which vkCopyImageToMemory() fills; or the address
+     * Vulkan writes them to in place (trusted; 0 is refused).
+     */
+    public string|int $pHostPointer = '';
 
     public int $memoryRowLength = 0;
 
@@ -275,6 +279,33 @@ final class VkPhysicalDeviceHostImageCopyFeatures
     public ?object $pNext = null;
 
     public bool $hostImageCopy = false;
+}
+
+/**
+ * A pNext node of VkPhysicalDeviceProperties2, filled by vkGetPhysicalDeviceProperties2(). Each layout list is C's
+ * two calls: with its count 0 the device writes the count; with a count, it writes up to that many layouts into
+ * the list and the count it wrote.
+ *
+ * @not-serializable
+ */
+final class VkPhysicalDeviceHostImageCopyProperties
+{
+    public ?object $pNext = null;
+
+    public int $copySrcLayoutCount = 0;
+
+    /** @var list<int> */
+    public array $pCopySrcLayouts = [];
+
+    public int $copyDstLayoutCount = 0;
+
+    /** @var list<int> */
+    public array $pCopyDstLayouts = [];
+
+    /** VK_UUID_SIZE (16) bytes. */
+    public string $optimalTilingLayoutUUID = '';
+
+    public bool $identicalMemoryTypeRequirements = false;
 }
 
 /** @not-serializable */
@@ -453,7 +484,7 @@ function vkCmdBindIndexBuffer(VkCommandBuffer $commandBuffer, VkBuffer $buffer, 
 
 function vkCmdBindDescriptorSets(VkCommandBuffer $commandBuffer, int $pipelineBindPoint, VkPipelineLayout $layout, int $firstSet, int $descriptorSetCount, array $pDescriptorSets, int $dynamicOffsetCount, array $pDynamicOffsets): void {}
 
-function vkCmdUpdateBuffer(VkCommandBuffer $commandBuffer, VkBuffer $dstBuffer, int $dstOffset, int $dataSize, string|int|array $pData): void {}
+function vkCmdUpdateBuffer(VkCommandBuffer $commandBuffer, VkBuffer $dstBuffer, int $dstOffset, int $dataSize, string|int $pData): void {}
 
 function vkCopyMemoryToImage(VkDevice $device, VkCopyMemoryToImageInfo $pCopyMemoryToImageInfo): int {}
 
@@ -461,7 +492,7 @@ function vkCopyImageToMemory(VkDevice $device, VkCopyImageToMemoryInfo $pCopyIma
 
 function vkTransitionImageLayout(VkDevice $device, int $transitionCount, array $pTransitions): int {}
 
-function vkCmdPushConstants(VkCommandBuffer $commandBuffer, VkPipelineLayout $layout, int $stageFlags, int $offset, int $size, string|int|array $pValues): void {}
+function vkCmdPushConstants(VkCommandBuffer $commandBuffer, VkPipelineLayout $layout, int $stageFlags, int $offset, int $size, string|int $pValues): void {}
 
 function vkCmdDraw(VkCommandBuffer $commandBuffer, int $vertexCount, int $instanceCount, int $firstVertex, int $firstInstance): void {}
 

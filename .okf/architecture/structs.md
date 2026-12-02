@@ -25,7 +25,7 @@ Properties are the C members, count members included. `sType` is not a property;
 
 `VkShaderModuleCreateInfo` has `$codeSize` and the string `$pCode`. A string shorter than the bytes Vulkan reads is refused (`vulkan-bytes-length`).
 
-`vkCmdPushConstants` and `vkCmdUpdateBuffer` take their size in bytes and their `const void *` as `string|int|array` (`vulkan_arg_data` in `src/vk_command.c`). A string passes its bytes. An int is an address, trusted and read for the size, 0 being `NULL`. A list is written into scratch as 32-bit floats in order, ints converted as for the float list members, and an item of another type is a `TypeError`. A list holds four bytes an item: as with a string, one holding fewer bytes than the size is refused (`vulkan-bytes-length`), and Vulkan reads the first size bytes of a longer one. Any other value is a `TypeError`.
+`vkCmdPushConstants` and `vkCmdUpdateBuffer` take their size in bytes and their `const void *` as `string|int` (`vulkan_arg_data` in `src/vk_command.c`). A string passes its bytes; one holding fewer bytes than the size is refused (`vulkan-bytes-length`), and Vulkan reads the first size bytes of a longer one. An int is an address, trusted and read for the size; the address 0 is refused (`vulkan-null-address`), as Vulkan reads at it whatever the size. Any other value is the parameter's `TypeError`.
 
 Scratch allocations live until the Vulkan call returns, then they are freed. SPIR-V is copied into scratch (`codeSize` bytes) so the words are aligned.
 

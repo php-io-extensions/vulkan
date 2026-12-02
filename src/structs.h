@@ -41,7 +41,6 @@ bool vulkan_arg_structs(zval *list, zend_long count, uint32_t count_arg, uint32_
 bool vulkan_arg_handles(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, zend_class_entry *ce, uint64_t **out, vulkan_scratch *scratch);
 bool vulkan_arg_u32s(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, uint32_t **out, vulkan_scratch *scratch);
 bool vulkan_arg_u64s(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, uint64_t **out, vulkan_scratch *scratch);
-bool vulkan_arg_floats(zval *list, zend_long count, uint32_t count_arg, uint32_t list_arg, float **out, vulkan_scratch *scratch);
 /* A struct object argument into dst, with its own pNext bookkeeping. */
 bool vulkan_arg_struct(zval *zv, zend_class_entry *ce, vulkan_from_fn from, void *dst, vulkan_scratch *scratch);
 
@@ -289,6 +288,7 @@ void vk_VkCopyImageToMemoryInfo_to(const void *raw, zval *rv);
 bool vk_VkHostImageLayoutTransitionInfo_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
 void vk_VkHostImageLayoutTransitionInfo_to(const void *raw, zval *rv);
 bool vk_VkPhysicalDeviceHostImageCopyFeatures_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
+bool vk_VkPhysicalDeviceHostImageCopyProperties_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
 bool vk_VkImageCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
 void vk_VkImageCopy_to(const void *raw, zval *rv);
 bool vk_VkImageBlit_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
@@ -325,6 +325,7 @@ extern zend_class_entry *vulkan_ce_VkCopyMemoryToImageInfo;
 extern zend_class_entry *vulkan_ce_VkCopyImageToMemoryInfo;
 extern zend_class_entry *vulkan_ce_VkHostImageLayoutTransitionInfo;
 extern zend_class_entry *vulkan_ce_VkPhysicalDeviceHostImageCopyFeatures;
+extern zend_class_entry *vulkan_ce_VkPhysicalDeviceHostImageCopyProperties;
 extern zend_class_entry *vulkan_ce_VkImageCopy;
 extern zend_class_entry *vulkan_ce_VkImageBlit;
 extern zend_class_entry *vulkan_ce_VkMemoryBarrier;

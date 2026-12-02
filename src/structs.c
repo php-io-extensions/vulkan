@@ -104,6 +104,7 @@ zend_class_entry *vulkan_ce_VkCopyMemoryToImageInfo;
 zend_class_entry *vulkan_ce_VkCopyImageToMemoryInfo;
 zend_class_entry *vulkan_ce_VkHostImageLayoutTransitionInfo;
 zend_class_entry *vulkan_ce_VkPhysicalDeviceHostImageCopyFeatures;
+zend_class_entry *vulkan_ce_VkPhysicalDeviceHostImageCopyProperties;
 zend_class_entry *vulkan_ce_VkImageCopy;
 zend_class_entry *vulkan_ce_VkImageBlit;
 zend_class_entry *vulkan_ce_VkMemoryBarrier;
@@ -450,6 +451,7 @@ static const vulkan_struct_kind vulkan_kinds[] = {
 	{ &vulkan_ce_VkCopyImageToMemoryInfo, sizeof(VkCopyImageToMemoryInfo), vk_VkCopyImageToMemoryInfo_from },
 	{ &vulkan_ce_VkHostImageLayoutTransitionInfo, sizeof(VkHostImageLayoutTransitionInfo), vk_VkHostImageLayoutTransitionInfo_from },
 	{ &vulkan_ce_VkPhysicalDeviceHostImageCopyFeatures, sizeof(VkPhysicalDeviceHostImageCopyFeatures), vk_VkPhysicalDeviceHostImageCopyFeatures_from },
+	{ &vulkan_ce_VkPhysicalDeviceHostImageCopyProperties, sizeof(VkPhysicalDeviceHostImageCopyProperties), vk_VkPhysicalDeviceHostImageCopyProperties_from },
 	{ &vulkan_ce_VkImageCopy, sizeof(VkImageCopy), vk_VkImageCopy_from },
 	{ &vulkan_ce_VkImageBlit, sizeof(VkImageBlit), vk_VkImageBlit_from },
 	{ &vulkan_ce_VkMemoryBarrier, sizeof(VkMemoryBarrier), vk_VkMemoryBarrier_from },
@@ -985,6 +987,14 @@ void vulkan_store_pnext_chain(zend_object *obj, const void *raw)
 		vulkan_set_struct_value(obj, "properties", &((const VkPhysicalDeviceProperties2 *) raw)->properties, vk_VkPhysicalDeviceProperties_to);
 	} else if (obj->ce == vulkan_ce_VkPhysicalDeviceHostImageCopyFeatures) {
 		vulkan_set_bool(obj, "hostImageCopy", ((const VkPhysicalDeviceHostImageCopyFeatures *) raw)->hostImageCopy == VK_TRUE);
+	} else if (obj->ce == vulkan_ce_VkPhysicalDeviceHostImageCopyProperties) {
+		const VkPhysicalDeviceHostImageCopyProperties *copy = raw;
+		vulkan_set_long(obj, "copySrcLayoutCount", (zend_long) copy->copySrcLayoutCount);
+		vulkan_set_u32_array(obj, "pCopySrcLayouts", (const uint32_t *) copy->pCopySrcLayouts, copy->pCopySrcLayouts != NULL ? copy->copySrcLayoutCount : 0);
+		vulkan_set_long(obj, "copyDstLayoutCount", (zend_long) copy->copyDstLayoutCount);
+		vulkan_set_u32_array(obj, "pCopyDstLayouts", (const uint32_t *) copy->pCopyDstLayouts, copy->pCopyDstLayouts != NULL ? copy->copyDstLayoutCount : 0);
+		vulkan_set_bytes(obj, "optimalTilingLayoutUUID", copy->optimalTilingLayoutUUID, VK_UUID_SIZE);
+		vulkan_set_bool(obj, "identicalMemoryTypeRequirements", copy->identicalMemoryTypeRequirements == VK_TRUE);
 	}
 
 	next = zend_read_property(obj->ce, obj, "pNext", sizeof("pNext") - 1, 0, NULL);

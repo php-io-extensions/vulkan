@@ -98,6 +98,7 @@ void vulkan_register_command(int module_number)
 	S(VkImageCopy); S(VkImageBlit); S(VkMemoryBarrier); S(VkBufferMemoryBarrier); S(VkImageMemoryBarrier); S(VkSubmitInfo);
 	S(VkFenceCreateInfo); S(VkSemaphoreCreateInfo); S(VkClearAttachment); S(VkClearRect);
 	S(VkMemoryToImageCopy); S(VkImageToMemoryCopy); S(VkCopyMemoryToImageInfo); S(VkCopyImageToMemoryInfo); S(VkHostImageLayoutTransitionInfo); S(VkPhysicalDeviceHostImageCopyFeatures);
+	S(VkPhysicalDeviceHostImageCopyProperties);
 #undef H
 #undef S
 }
@@ -340,47 +341,29 @@ ZEND_FUNCTION(vkCmdBindDescriptorSets)
 }
 
 /*
- * A const void * argument Vulkan reads size bytes from: a string's bytes, an int address (trusted), or a list of
- * floats written as 32-bit floats in order. A string or a list holding fewer than size bytes is refused. A list
- * is built into scratch.
+ * A const void * argument Vulkan reads size bytes from: a string's bytes, refused when it holds fewer than size,
+ * or an int address, trusted, 0 refused.
  */
-static bool vulkan_arg_data(zval *data, size_t size, uint32_t size_arg, uint32_t data_arg, const void **out, vulkan_scratch *scratch)
+static bool vulkan_arg_data(zend_string *bytes, zend_long address, size_t size, uint32_t data_arg, const void **out)
 {
-	size_t floats = size / sizeof(float) + (size % sizeof(float) != 0);
-	float *list = NULL;
-
-	if (Z_TYPE_P(data) == IS_LONG) {
-		*out = (const void *) (uintptr_t) Z_LVAL_P(data);
-		return true;
+	if (bytes == NULL) {
+		*out = (const void *) (uintptr_t) address;
+		return vulkan_arg_address(address, data_arg, NULL);
 	}
-	if (Z_TYPE_P(data) == IS_STRING) {
-		*out = Z_STRVAL_P(data);
-		return vulkan_bytes_length(Z_STRLEN_P(data), size, data_arg, NULL);
-	}
-	if (Z_TYPE_P(data) == IS_ARRAY && !vulkan_bytes_length(zend_hash_num_elements(Z_ARRVAL_P(data)) * sizeof(float), size, data_arg, NULL)) {
-		return false;
-	}
-	if (!vulkan_arg_floats(data, (zend_long) floats, size_arg, data_arg, &list, scratch)) {
-		return false;
-	}
-	*out = list;
-	return true;
+	*out = ZSTR_VAL(bytes);
+	return vulkan_bytes_length(ZSTR_LEN(bytes), size, data_arg, NULL);
 }
 
 ZEND_FUNCTION(vkCmdPushConstants)
 {
-	zval *command, *layout, *values; zend_long stage, offset, size; uint64_t command_value, layout_value;
-	const void *raw; vulkan_scratch scratch;
+	zval *command, *layout; zend_long stage, offset, size, address = 0; zend_string *values = NULL; uint64_t command_value, layout_value;
+	const void *raw;
 	ZEND_PARSE_PARAMETERS_START(6, 6)
-		Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(layout) Z_PARAM_LONG(stage) Z_PARAM_LONG(offset) Z_PARAM_LONG(size) Z_PARAM_ZVAL(values)
+		Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(layout) Z_PARAM_LONG(stage) Z_PARAM_LONG(offset) Z_PARAM_LONG(size) Z_PARAM_STR_OR_LONG(values, address)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(layout, vulkan_ce_VkPipelineLayout, 2, &layout_value)) RETURN_THROWS();
-	vulkan_scratch_init(&scratch);
-	if (!vulkan_arg_data(values, (uint32_t) size, 5, 6, &raw, &scratch)) {
-		vulkan_scratch_free(&scratch); RETURN_THROWS();
-	}
+	if (!vulkan_arg_data(values, address, (uint32_t) size, 6, &raw)) RETURN_THROWS();
 	vkCmdPushConstants((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineLayout) (uintptr_t) layout_value, (VkShaderStageFlags) stage, (uint32_t) offset, (uint32_t) size, raw);
-	vulkan_scratch_free(&scratch);
 }
 
 ZEND_FUNCTION(vkCmdDraw)
@@ -539,18 +522,14 @@ ZEND_FUNCTION(vkCmdCopyImageToBuffer)
 
 ZEND_FUNCTION(vkCmdUpdateBuffer)
 {
-	zval *command, *buffer, *data; zend_long offset, size; uint64_t command_value, buffer_value;
-	const void *raw; vulkan_scratch scratch;
+	zval *command, *buffer; zend_long offset, size, address = 0; zend_string *data = NULL; uint64_t command_value, buffer_value;
+	const void *raw;
 	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(buffer) Z_PARAM_LONG(offset) Z_PARAM_LONG(size) Z_PARAM_ZVAL(data)
+		Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(buffer) Z_PARAM_LONG(offset) Z_PARAM_LONG(size) Z_PARAM_STR_OR_LONG(data, address)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value)) RETURN_THROWS();
-	vulkan_scratch_init(&scratch);
-	if (!vulkan_arg_data(data, (size_t) size, 4, 5, &raw, &scratch)) {
-		vulkan_scratch_free(&scratch); RETURN_THROWS();
-	}
+	if (!vulkan_arg_data(data, address, (size_t) size, 5, &raw)) RETURN_THROWS();
 	vkCmdUpdateBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) (uintptr_t) buffer_value, (VkDeviceSize) offset, (VkDeviceSize) size, raw);
-	vulkan_scratch_free(&scratch);
 }
 
 /* The 1.4 host copy commands come from vkGetDeviceProcAddr, so the extension loads on a Vulkan 1.3 loader too. */
@@ -589,7 +568,10 @@ ZEND_FUNCTION(vkCopyImageToMemory)
 			zval *held;
 			if (i == raw.regionCount) break;
 			held = zend_read_property(Z_OBJCE_P(region), Z_OBJ_P(region), "pHostPointer", sizeof("pHostPointer") - 1, 0, NULL);
-			vulkan_set_bytes(Z_OBJ_P(region), "pHostPointer", raw.pRegions[i].pHostPointer, Z_STRLEN_P(held));
+			/* an address was written by Vulkan in place; a string gets the bytes back */
+			if (Z_TYPE_P(held) == IS_STRING) {
+				vulkan_set_bytes(Z_OBJ_P(region), "pHostPointer", raw.pRegions[i].pHostPointer, Z_STRLEN_P(held));
+			}
 			i++;
 		} ZEND_HASH_FOREACH_END();
 	}

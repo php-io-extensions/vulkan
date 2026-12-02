@@ -1,9 +1,16 @@
 # Log
 
+## 2026-12-02
+
+* **`VkPhysicalDeviceHostImageCopyProperties`** is bound, a `pNext` node of `VkPhysicalDeviceProperties2` (`vkGetPhysicalDeviceProperties2` was bound already): `copySrcLayoutCount` beside `pCopySrcLayouts`, `copyDstLayoutCount` beside `pCopyDstLayouts` as C's two calls, `optimalTilingLayoutUUID` 16 bytes, `identicalMemoryTypeRequirements`. `tests/HostCopyTest.php` makes both calls and reads lists of the counts given.
+* **`VkMemoryToImageCopy::$pHostPointer`** and **`VkImageToMemoryCopy::$pHostPointer`** are `string|int`: a string as before, or an address Vulkan reads or writes in place, trusted, with no copy and no write-back ([bindings](api/bindings.md)).
+* **Site `vulkan-null-address`** (outcome 1, probe `tests/Probes/NullAddressTest.php`): the address 0 is refused in those two properties and in `vkCmdPushConstants` `$pValues` and `vkCmdUpdateBuffer` `$pData`, one check (`vulkan_arg_address`) for all four. Vulkan's registry makes none of the four pointers optional and requires `size`, `dataSize` and a region's extent to be non-zero, so 0 is refused whatever the size. `tests/HostCopyTest.php` copies an image from one mapped address and into another, and refuses 0 in each of the four.
+
 ## 2026-11-29
 
 * **`vkCmdDrawIndirect`** and **`vkCmdExecuteCommands`** are bound, every parameter as C; `pCommandBuffers` is a list of `VkCommandBuffer` beside its count.
-* **`vkCmdPushConstants` `$pValues`** and **`vkCmdUpdateBuffer` `$pData`** are `string|int|array`: a string, a trusted address, or a list of floats written as 32-bit floats ([structs](architecture/structs.md)). The list goes through `vulkan_arg_ints` (a `bindings.json` `marshal` helper), which now names the items' PHP type in its `TypeError`; no new refusal site and no `bindings.json` change. `tests/CommandDataTest.php` reads back what the device wrote from each form and from both new commands. `SUPPORT.md` regenerated: it also marks calls bound since 2026-11-14. Homebrew 8.4 ZTS (M1 Pro, MoltenVK): 76 passed, 14 skipped; installed NTS and ZTS.
+* **`vkCmdPushConstants` `$pValues`** and **`vkCmdUpdateBuffer` `$pData`** are `string|int`: a string's bytes, or a trusted address ([structs](architecture/structs.md)). No new refusal site and no `bindings.json` change. `tests/CommandDataTest.php` reads back what the device wrote from each form and from both new commands. `SUPPORT.md` regenerated: it also marks calls bound since 2026-11-14.
+* **2026-12-02**: reviewed and committed. A third form of those two parameters, a PHP list written as 32-bit floats, was removed before the commit: Vulkan's `const void *` is bytes, and packing a list into them is a helper (rule 2). `vulkan_arg_floats` and the list cases of the test went with it.
 
 ## 2026-11-18
 

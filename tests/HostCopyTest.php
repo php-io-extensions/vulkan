@@ -77,6 +77,114 @@ it('refuses a host string shorter than the texels of its region, and an update s
         ->and(fn () => vkCmdUpdateBuffer(commands(), $buffer, 0, 64, 'short'))->toThrow(ValueError::class, 'fewer than the 64 Vulkan reads');
 });
 
+/** The address of mapped host-visible memory of $size bytes, holding $bytes put there by the device. */
+function mappedHostMemory(int $size, string $bytes): int
+{
+    [, , $device] = gpu();
+    [$buffer, $memory] = hostBuffer($size, VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    $cmd = commands();
+    vkCmdUpdateBuffer($cmd, $buffer, 0, strlen($bytes), $bytes);
+    $written = new VkMemoryBarrier();
+    $written->srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    $written->dstAccessMask = VK_ACCESS_HOST_READ_BIT;
+    vkCmdPipelineBarrier($cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, [$written], 0, [], 0, []);
+    submitAndWait($cmd);
+    vkMapMemory($device, $memory, 0, VK_WHOLE_SIZE, 0, $address) === VK_SUCCESS || throw new RuntimeException('vkMapMemory');
+
+    return $address;
+}
+
+/** A host image copy region over all of a $w x $h image. */
+function hostRegion(string $class, int $w, int $h, string|int $pointer): VkMemoryToImageCopy|VkImageToMemoryCopy
+{
+    $region = new $class();
+    $region->pHostPointer = $pointer;
+    $region->imageSubresource->aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    $region->imageSubresource->layerCount = 1;
+    [$region->imageExtent->width, $region->imageExtent->height, $region->imageExtent->depth] = [$w, $h, 1];
+
+    return $region;
+}
+
+it('writes an image from an address and reads it into an address, in place', function (): void {
+    [, , $device] = gpu();
+    $bytes = random_bytes(4 * 4 * 4);
+    [$first] = hostImage2D(4, 4, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
+    [$second] = hostImage2D(4, 4, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
+    $source = mappedHostMemory(64, $bytes);
+    $target = mappedHostMemory(64, str_repeat("\0", 64));
+
+    $write = new VkCopyMemoryToImageInfo();
+    $write->dstImage = $first;
+    $write->dstImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    $write->regionCount = 1;
+    $write->pRegions = [hostRegion(VkMemoryToImageCopy::class, 4, 4, $source)];
+    $readRegion = hostRegion(VkImageToMemoryCopy::class, 4, 4, $target);
+    $read = new VkCopyImageToMemoryInfo();
+    $read->srcImage = $first;
+    $read->srcImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    $read->regionCount = 1;
+    $read->pRegions = [$readRegion];
+    $again = new VkCopyMemoryToImageInfo();
+    $again->dstImage = $second;
+    $again->dstImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    $again->regionCount = 1;
+    $again->pRegions = [hostRegion(VkMemoryToImageCopy::class, 4, 4, $target)];
+
+    expect(vkCopyMemoryToImage($device, $write))->toBe(VK_SUCCESS)
+        ->and(hostRead($first, 4, 4))->toBe($bytes)
+        ->and(vkCopyImageToMemory($device, $read))->toBe(VK_SUCCESS)
+        ->and($readRegion->pHostPointer)->toBe($target)
+        ->and(vkCopyMemoryToImage($device, $again))->toBe(VK_SUCCESS)
+        ->and(hostRead($second, 4, 4))->toBe($bytes);
+});
+
+it('refuses the address 0 for a host copy region and for command data', function (): void {
+    [, , $device] = gpu();
+    [$image] = hostImage2D(4, 4, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
+    $write = new VkCopyMemoryToImageInfo();
+    $write->dstImage = $image;
+    $write->dstImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    $write->regionCount = 1;
+    $write->pRegions = [hostRegion(VkMemoryToImageCopy::class, 4, 4, 0)];
+    $read = new VkCopyImageToMemoryInfo();
+    $read->srcImage = $image;
+    $read->srcImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    $read->regionCount = 1;
+    $read->pRegions = [hostRegion(VkImageToMemoryCopy::class, 4, 4, 0)];
+    [$buffer] = hostBuffer(64, VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+
+    expect(fn () => vkCopyMemoryToImage($device, $write))->toThrow(ValueError::class, 'VkMemoryToImageCopy::$pHostPointer must not be the address 0')
+        ->and(fn () => vkCopyImageToMemory($device, $read))->toThrow(ValueError::class, 'VkImageToMemoryCopy::$pHostPointer must not be the address 0')
+        ->and(fn () => vkCmdUpdateBuffer(commands(), $buffer, 0, 64, 0))->toThrow(ValueError::class, 'Argument #5 ($pData) must not be the address 0')
+        ->and(fn () => vkCmdPushConstants(commands(), flatLayout(), VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, 0))->toThrow(ValueError::class, 'Argument #6 ($pValues) must not be the address 0');
+});
+
+it('reads the host copy layouts through vkGetPhysicalDeviceProperties2 in C\'s two calls', function (): void {
+    requireHostCopy();
+    [, $physical] = gpu();
+    $counts = new VkPhysicalDeviceHostImageCopyProperties();
+    $first = new VkPhysicalDeviceProperties2();
+    $first->pNext = $counts;
+    vkGetPhysicalDeviceProperties2($physical, $first);
+
+    $layouts = new VkPhysicalDeviceHostImageCopyProperties();
+    $layouts->copySrcLayoutCount = $counts->copySrcLayoutCount;
+    $layouts->copyDstLayoutCount = $counts->copyDstLayoutCount;
+    $second = new VkPhysicalDeviceProperties2();
+    $second->pNext = $layouts;
+    vkGetPhysicalDeviceProperties2($physical, $second);
+
+    expect($counts->pCopySrcLayouts)->toBe([])
+        ->and($counts->pCopyDstLayouts)->toBe([])
+        ->and($layouts->copySrcLayoutCount)->toBe($counts->copySrcLayoutCount)
+        ->and($layouts->copyDstLayoutCount)->toBe($counts->copyDstLayoutCount)
+        ->and($layouts->pCopySrcLayouts)->toHaveCount($counts->copySrcLayoutCount)
+        ->and($layouts->pCopyDstLayouts)->toHaveCount($counts->copyDstLayoutCount)
+        ->and(strlen($layouts->optimalTilingLayoutUUID))->toBe(16)
+        ->and($layouts->identicalMemoryTypeRequirements)->toBe($counts->identicalMemoryTypeRequirements);
+});
+
 it('copies a region from one image into another with vkCmdCopyImage', function (): void {
     $source = random_bytes(8 * 8 * 4);
     $blank = str_repeat("\0", 8 * 8 * 4);

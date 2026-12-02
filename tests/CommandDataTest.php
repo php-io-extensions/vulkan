@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * The const void * data of vkCmdUpdateBuffer and vkCmdPushConstants (a string, an address, or a list of floats), and
+ * The const void * data of vkCmdUpdateBuffer and vkCmdPushConstants (a string or an address), and
  * vkCmdDrawIndirect and vkCmdExecuteCommands, read back from what the device wrote.
  */
 
@@ -115,14 +115,6 @@ function triangleDrawn(Closure $before, Closure $inside, int $contents = VK_SUBP
     return bytesAfter($cmd, $readback, 256);
 }
 
-it('writes a buffer from a list of floats as 32-bit floats in order, from the first size bytes of it', function (): void {
-    [$buffer] = hostBuffer(16, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
-    $cmd = commands();
-    vkCmdUpdateBuffer($cmd, $buffer, 0, 16, [1.5, -2.0, 3, 0.25, 'past the size']);
-
-    expect(bytesAfter($cmd, $buffer, 16))->toBe(pack('g4', 1.5, -2.0, 3.0, 0.25));
-});
-
 it('writes a buffer from an int address', function (): void {
     $address = mappedBytes('sixteen bytes!!!');
     [$buffer] = hostBuffer(16, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
@@ -132,7 +124,7 @@ it('writes a buffer from an int address', function (): void {
     expect(bytesAfter($cmd, $buffer, 16))->toBe('sixteen bytes!!!');
 });
 
-it('pushes constants given as a list of floats or as an address', function (Closure $data): void {
+it('pushes constants given as a string or as an address', function (Closure $data): void {
     $values = $data();
     $pixels = triangleDrawn(fn () => null, function (VkCommandBuffer $cmd, array $draw) use ($values): void {
         [, , $bind, $layout] = $draw;
@@ -143,7 +135,7 @@ it('pushes constants given as a list of floats or as an address', function (Clos
 
     expect(pixelAt($pixels, 1, 1))->toBe('00ff00ff')->and(pixelAt($pixels, 6, 6))->toBe('000000ff');
 })->with([
-    'a list of floats' => [fn () => [0.0, 1.0, 0.0, 1.0]],
+    'a string' => [fn () => pack('g4', 0.0, 1.0, 0.0, 1.0)],
     'an address' => [fn () => mappedBytes(pack('g4', 0.0, 1.0, 0.0, 1.0))],
 ]);
 
@@ -155,9 +147,8 @@ it('refuses data shorter than its size, and data that is neither form', function
         ->and(fn () => vkCmdPushConstants($cmd, flatLayout(), VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, $data))->toThrow($class, $message);
 })->with([
     'a short string' => ['abc', ValueError::class, 'holds 3 bytes, fewer than the 16 Vulkan reads'],
-    'a short list' => [[1.0, 2.0, 3.0], ValueError::class, 'holds 12 bytes, fewer than the 16 Vulkan reads'],
-    'a list holding a string' => [[1.0, 2.0, 'three', 4.0], TypeError::class, 'must be a list of float'],
-    'null' => [null, TypeError::class, 'must be of type array, null given'],
+    'a list' => [[1.0, 2.0, 3.0, 4.0], TypeError::class, 'must be of type string|int, array given'],
+    'null' => [null, TypeError::class, 'must be of type string|int, null given'],
 ]);
 
 it('draws with the counts vkCmdDrawIndirect reads from a buffer', function (int $instances, string $inside): void {
@@ -168,7 +159,7 @@ it('draws with the counts vkCmdDrawIndirect reads from a buffer', function (int 
         function (VkCommandBuffer $cmd, array $draw) use ($indirect): void {
             [, , $bind, $layout] = $draw;
             $bind($cmd);
-            vkCmdPushConstants($cmd, $layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, [1.0, 0.0, 0.0, 1.0]);
+            vkCmdPushConstants($cmd, $layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, pack('g4', 1.0, 0.0, 0.0, 1.0));
             vkCmdDrawIndirect($cmd, $indirect, 0, 1, 16);
         },
     );
@@ -200,7 +191,7 @@ it('runs a secondary command buffer in a render pass with vkCmdExecuteCommands',
         $begin->pInheritanceInfo = $inheritance;
         vkBeginCommandBuffer($secondaries[0], $begin) === VK_SUCCESS || throw new RuntimeException('vkBeginCommandBuffer');
         $bind($secondaries[0]);
-        vkCmdPushConstants($secondaries[0], $layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, [0.0, 0.0, 1.0, 1.0]);
+        vkCmdPushConstants($secondaries[0], $layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 16, pack('g4', 0.0, 0.0, 1.0, 1.0));
         vkCmdDraw($secondaries[0], 3, 1, 0, 0);
         vkEndCommandBuffer($secondaries[0]) === VK_SUCCESS || throw new RuntimeException('vkEndCommandBuffer');
         vkCmdExecuteCommands($cmd, 1, $secondaries);

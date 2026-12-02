@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 0b224346c60b385dd38c07874cc0a832eabd0c6a */
+ * Stub hash: d8a0038ee72471a39b5a9de3e421a349f13dcbe4 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCreateCommandPool, 0, 4, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
@@ -108,7 +108,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdUpdateBuffer, 0, 5, IS_VOID
 	ZEND_ARG_OBJ_INFO(0, dstBuffer, VkBuffer, 0)
 	ZEND_ARG_TYPE_INFO(0, dstOffset, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, dataSize, IS_LONG, 0)
-	ZEND_ARG_TYPE_MASK(0, pData, MAY_BE_STRING|MAY_BE_LONG|MAY_BE_ARRAY, NULL)
+	ZEND_ARG_TYPE_MASK(0, pData, MAY_BE_STRING|MAY_BE_LONG, NULL)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCopyMemoryToImage, 0, 2, IS_LONG, 0)
@@ -133,7 +133,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdPushConstants, 0, 6, IS_VOI
 	ZEND_ARG_TYPE_INFO(0, stageFlags, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, size, IS_LONG, 0)
-	ZEND_ARG_TYPE_MASK(0, pValues, MAY_BE_STRING|MAY_BE_LONG|MAY_BE_ARRAY, NULL)
+	ZEND_ARG_TYPE_MASK(0, pValues, MAY_BE_STRING|MAY_BE_LONG, NULL)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdDraw, 0, 5, IS_VOID, 0)
@@ -980,7 +980,7 @@ static zend_class_entry *register_class_VkMemoryToImageCopy(void)
 	zval property_pHostPointer_default_value;
 	ZVAL_EMPTY_STRING(&property_pHostPointer_default_value);
 	zend_string *property_pHostPointer_name = zend_string_init("pHostPointer", sizeof("pHostPointer") - 1, 1);
-	zend_declare_typed_property(class_entry, property_pHostPointer_name, &property_pHostPointer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+	zend_declare_typed_property(class_entry, property_pHostPointer_name, &property_pHostPointer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING|MAY_BE_LONG));
 	zend_string_release(property_pHostPointer_name);
 
 	zval property_memoryRowLength_default_value;
@@ -1035,7 +1035,7 @@ static zend_class_entry *register_class_VkImageToMemoryCopy(void)
 	zval property_pHostPointer_default_value;
 	ZVAL_EMPTY_STRING(&property_pHostPointer_default_value);
 	zend_string *property_pHostPointer_name = zend_string_init("pHostPointer", sizeof("pHostPointer") - 1, 1);
-	zend_declare_typed_property(class_entry, property_pHostPointer_name, &property_pHostPointer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+	zend_declare_typed_property(class_entry, property_pHostPointer_name, &property_pHostPointer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING|MAY_BE_LONG));
 	zend_string_release(property_pHostPointer_name);
 
 	zval property_memoryRowLength_default_value;
@@ -1228,6 +1228,58 @@ static zend_class_entry *register_class_VkPhysicalDeviceHostImageCopyFeatures(vo
 	zend_string *property_hostImageCopy_name = zend_string_init("hostImageCopy", sizeof("hostImageCopy") - 1, 1);
 	zend_declare_typed_property(class_entry, property_hostImageCopy_name, &property_hostImageCopy_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_hostImageCopy_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_VkPhysicalDeviceHostImageCopyProperties(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "VkPhysicalDeviceHostImageCopyProperties", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
+
+	zval property_pNext_default_value;
+	ZVAL_NULL(&property_pNext_default_value);
+	zend_string *property_pNext_name = zend_string_init("pNext", sizeof("pNext") - 1, 1);
+	zend_declare_typed_property(class_entry, property_pNext_name, &property_pNext_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_OBJECT|MAY_BE_NULL));
+	zend_string_release(property_pNext_name);
+
+	zval property_copySrcLayoutCount_default_value;
+	ZVAL_LONG(&property_copySrcLayoutCount_default_value, 0);
+	zend_string *property_copySrcLayoutCount_name = zend_string_init("copySrcLayoutCount", sizeof("copySrcLayoutCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_copySrcLayoutCount_name, &property_copySrcLayoutCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_copySrcLayoutCount_name);
+
+	zval property_pCopySrcLayouts_default_value;
+	ZVAL_EMPTY_ARRAY(&property_pCopySrcLayouts_default_value);
+	zend_string *property_pCopySrcLayouts_name = zend_string_init("pCopySrcLayouts", sizeof("pCopySrcLayouts") - 1, 1);
+	zend_declare_typed_property(class_entry, property_pCopySrcLayouts_name, &property_pCopySrcLayouts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_pCopySrcLayouts_name);
+
+	zval property_copyDstLayoutCount_default_value;
+	ZVAL_LONG(&property_copyDstLayoutCount_default_value, 0);
+	zend_string *property_copyDstLayoutCount_name = zend_string_init("copyDstLayoutCount", sizeof("copyDstLayoutCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_copyDstLayoutCount_name, &property_copyDstLayoutCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_copyDstLayoutCount_name);
+
+	zval property_pCopyDstLayouts_default_value;
+	ZVAL_EMPTY_ARRAY(&property_pCopyDstLayouts_default_value);
+	zend_string *property_pCopyDstLayouts_name = zend_string_init("pCopyDstLayouts", sizeof("pCopyDstLayouts") - 1, 1);
+	zend_declare_typed_property(class_entry, property_pCopyDstLayouts_name, &property_pCopyDstLayouts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_pCopyDstLayouts_name);
+
+	zval property_optimalTilingLayoutUUID_default_value;
+	ZVAL_EMPTY_STRING(&property_optimalTilingLayoutUUID_default_value);
+	zend_string *property_optimalTilingLayoutUUID_name = zend_string_init("optimalTilingLayoutUUID", sizeof("optimalTilingLayoutUUID") - 1, 1);
+	zend_declare_typed_property(class_entry, property_optimalTilingLayoutUUID_name, &property_optimalTilingLayoutUUID_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+	zend_string_release(property_optimalTilingLayoutUUID_name);
+
+	zval property_identicalMemoryTypeRequirements_default_value;
+	ZVAL_FALSE(&property_identicalMemoryTypeRequirements_default_value);
+	zend_string *property_identicalMemoryTypeRequirements_name = zend_string_init("identicalMemoryTypeRequirements", sizeof("identicalMemoryTypeRequirements") - 1, 1);
+	zend_declare_typed_property(class_entry, property_identicalMemoryTypeRequirements_name, &property_identicalMemoryTypeRequirements_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_identicalMemoryTypeRequirements_name);
 
 	return class_entry;
 }

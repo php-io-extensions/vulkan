@@ -70,6 +70,8 @@ void vulkan_release_tree(zend_object *obj);
 bool vulkan_list_count(zend_object *obj, const char *name, uint32_t count, uint32_t n, uint32_t count_arg, uint32_t list_arg);
 /* False after throwing when Vulkan reads size bytes from a string of length bytes. arg_num 0 names what. */
 bool vulkan_bytes_length(size_t length, size_t size, uint32_t arg_num, const char *what);
+/* An address Vulkan reads or writes: 0 is refused (site vulkan-null-address); any other is trusted. arg_num 0 names what instead. */
+bool vulkan_arg_address(zend_long address, uint32_t arg_num, const char *what);
 /*
  * The C enumerate-twice pair as PHP passes it: an int &$count and a @prefer-ref list: the literal
  * null is NULL (Vulkan writes the count), a variable is the list Vulkan fills with up to $count items. vulkan_enum_in
