@@ -186,7 +186,19 @@ static bool vulkan_chain_reaches(zend_object *obj, zend_object *root)
 	return false;
 }
 
+static void vulkan_release_reaching(zend_object *root, bool include_root);
+
 void vulkan_release_tree(zend_object *root)
+{
+	vulkan_release_reaching(root, true);
+}
+
+void vulkan_release_children(zend_object *root)
+{
+	vulkan_release_reaching(root, false);
+}
+
+static void vulkan_release_reaching(zend_object *root, bool include_root)
 {
 	zend_object **snapshot;
 	bool *release;
@@ -208,7 +220,7 @@ void vulkan_release_tree(zend_object *root)
 	} ZEND_HASH_FOREACH_END();
 
 	for (index = 0; index < count; index++) {
-		release[index] = snapshot[index] == root || vulkan_chain_reaches(snapshot[index], root);
+		release[index] = snapshot[index] == root ? include_root : vulkan_chain_reaches(snapshot[index], root);
 	}
 	for (index = 0; index < count; index++) {
 		if (release[index]) {

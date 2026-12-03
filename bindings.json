@@ -79,6 +79,7 @@
     "VkClearAttachment*": ["array"],
     "VkImageSubresourceRange*": ["array"],
     "VkClearRect*": ["array"],
+    "VkBufferCopy*": ["array"],
     "VkBufferImageCopy*": ["array"],
     "VkImageBlit*": ["array"],
     "VkMemoryBarrier*": ["array"],

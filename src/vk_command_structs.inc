@@ -153,6 +153,17 @@ bool vk_VkImageSubresourceLayers_from(zend_object *obj, void *raw, vulkan_scratc
 }
 void vk_VkImageSubresourceLayers_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkImageSubresourceLayers); }
 
+bool vk_VkBufferCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)
+{
+	VkBufferCopy *dst = raw;
+	(void) scratch;
+	memset(dst, 0, sizeof(*dst));
+	if (!vulkan_enter(obj, visited)) return false;
+	return vulkan_u64(obj, "srcOffset", &dst->srcOffset) && vulkan_u64(obj, "dstOffset", &dst->dstOffset)
+		&& vulkan_u64(obj, "size", &dst->size);
+}
+void vk_VkBufferCopy_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkBufferCopy); }
+
 bool vk_VkBufferImageCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)
 {
 	VkBufferImageCopy *dst = raw;

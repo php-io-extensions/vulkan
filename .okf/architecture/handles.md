@@ -4,7 +4,7 @@ title: Handles
 description: Identity table, parent chains, and which destroy releases which PHP handles.
 tags: [vulkan, handles, lifetime]
 status: draft
-generated: { by: grok/4.7, at: 2026-10-05T09:30:00-04:00 }
+generated: { by: claude-opus/5.5, at: 2026-12-03T03:24:00Z }
 sources:
   - id: runtime
     resource: src/runtime.c
@@ -27,6 +27,7 @@ Dropping the last PHP reference does not destroy the native object. The child ho
 | `vkDestroyDevice` | the device, its queues, and every buffer, image, view, sampler, pool, pipeline, and swapchain parented to it |
 | `vkDestroyCommandPool` | the pool and its command buffers |
 | `vkDestroyDescriptorPool` | the pool and its descriptor sets |
+| `vkResetDescriptorPool` | the pool's descriptor sets; the pool stays |
 | `vkDestroySwapchainKHR` | the swapchain and its images |
 | `vkFreeMemory`, `vkDestroyBuffer`, `vkDestroyImage`, and the other `vkDestroy*` | that handle |
 | `vkDestroySurfaceKHR` | that surface, including one that entered through `fromPointer` |

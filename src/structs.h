@@ -275,6 +275,8 @@ bool vk_VkOffset3D_from(zend_object *obj, void *raw, vulkan_scratch *scratch, Ha
 void vk_VkOffset3D_to(const void *raw, zval *rv);
 bool vk_VkImageSubresourceLayers_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
 void vk_VkImageSubresourceLayers_to(const void *raw, zval *rv);
+bool vk_VkBufferCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
+void vk_VkBufferCopy_to(const void *raw, zval *rv);
 bool vk_VkBufferImageCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
 void vk_VkBufferImageCopy_to(const void *raw, zval *rv);
 bool vk_VkMemoryToImageCopy_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited);
@@ -318,6 +320,7 @@ extern zend_class_entry *vulkan_ce_VkClearValue;
 extern zend_class_entry *vulkan_ce_VkRenderPassBeginInfo;
 extern zend_class_entry *vulkan_ce_VkOffset3D;
 extern zend_class_entry *vulkan_ce_VkImageSubresourceLayers;
+extern zend_class_entry *vulkan_ce_VkBufferCopy;
 extern zend_class_entry *vulkan_ce_VkBufferImageCopy;
 extern zend_class_entry *vulkan_ce_VkMemoryToImageCopy;
 extern zend_class_entry *vulkan_ce_VkImageToMemoryCopy;

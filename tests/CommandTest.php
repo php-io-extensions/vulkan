@@ -35,6 +35,46 @@ it('copies bytes through an image and back with barriers between', function (): 
     expect(hostRead($out, 4, 4))->toBe($bytes);
 });
 
+it('copies a buffer range to another buffer at the offsets given, reading regionCount regions', function (): void {
+    requireHostCopy();
+    $bytes = random_bytes(64);
+    [$up] = hostBuffer(64, VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    [$down] = hostBuffer(64, VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    [$out] = hostImage2D(4, 4, VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+
+    $copy = new VkBufferCopy();
+    $copy->srcOffset = 16;
+    $copy->dstOffset = 32;
+    $copy->size = 24;
+    $layers = new VkImageSubresourceLayers();
+    $layers->aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    $layers->layerCount = 1;
+    $region = new VkBufferImageCopy();
+    $region->imageSubresource = $layers;
+    [$region->imageExtent->width, $region->imageExtent->height, $region->imageExtent->depth] = [4, 4, 1];
+
+    $cmd = commands();
+    vkCmdUpdateBuffer($cmd, $up, 0, 64, $bytes);
+    vkCmdUpdateBuffer($cmd, $down, 0, 64, str_repeat("\x00", 64));
+    $transferred = new VkMemoryBarrier();
+    $transferred->srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    $transferred->dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
+    vkCmdPipelineBarrier($cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, [$transferred], 0, [], 0, []);
+    vkCmdCopyBuffer($cmd, $up, $down, 1, [$copy, 'past the count']);
+    vkCmdPipelineBarrier($cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, [$transferred], 0, [], 0, []);
+    vkCmdCopyBufferToImage($cmd, $down, $out, VK_IMAGE_LAYOUT_GENERAL, 1, [$region]);
+    submitAndWait($cmd);
+
+    expect(hostRead($out, 4, 4))->toBe(str_repeat("\x00", 32).substr($bytes, 16, 24).str_repeat("\x00", 8));
+});
+
+it('refuses a buffer copy region list holding something else', function (): void {
+    [$up] = hostBuffer(16, VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
+    [$down] = hostBuffer(16, VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    expect(fn () => vkCmdCopyBuffer(commands(), $up, $down, 1, [new VkBufferImageCopy()]))
+        ->toThrow(TypeError::class);
+});
+
 it('clears a color image to the value given, reading rangeCount ranges', function (): void {
     [$image] = hostImage2D(4, 4, VK_IMAGE_USAGE_TRANSFER_DST_BIT);
     hostWrite($image, 4, 4, str_repeat("\x11\x22\x33\x44", 16));

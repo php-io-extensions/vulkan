@@ -942,6 +942,9 @@ function vkCreateDescriptorPool(VkDevice $device, VkDescriptorPoolCreateInfo $pC
 
 function vkDestroyDescriptorPool(VkDevice $device, ?VkDescriptorPool $descriptorPool, int $pAllocator): void {}
 
+/** Releases the PHP handles of every descriptor set allocated from the pool; the pool stays. */
+function vkResetDescriptorPool(VkDevice $device, VkDescriptorPool $descriptorPool, int $flags): int {}
+
 function vkAllocateDescriptorSets(VkDevice $device, VkDescriptorSetAllocateInfo $pAllocateInfo, ?array &$pDescriptorSets): int {}
 
 function vkUpdateDescriptorSets(VkDevice $device, int $descriptorWriteCount, array $pDescriptorWrites, int $descriptorCopyCount, array $pDescriptorCopies): void {}

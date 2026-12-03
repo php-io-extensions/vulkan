@@ -163,6 +163,16 @@ final class VkImageSubresourceLayers
 }
 
 /** @not-serializable */
+final class VkBufferCopy
+{
+    public int $srcOffset = 0;
+
+    public int $dstOffset = 0;
+
+    public int $size = 0;
+}
+
+/** @not-serializable */
 final class VkBufferImageCopy
 {
     public int $bufferOffset = 0;
@@ -513,6 +523,8 @@ function vkCmdDrawMeshTasksIndirectCountEXT(VkCommandBuffer $commandBuffer, VkBu
 function vkCmdClearAttachments(VkCommandBuffer $commandBuffer, int $attachmentCount, array $pAttachments, int $rectCount, array $pRects): void {}
 
 function vkCmdClearColorImage(VkCommandBuffer $commandBuffer, VkImage $image, int $imageLayout, VkClearColorValue $pColor, int $rangeCount, array $pRanges): void {}
+
+function vkCmdCopyBuffer(VkCommandBuffer $commandBuffer, VkBuffer $srcBuffer, VkBuffer $dstBuffer, int $regionCount, array $pRegions): void {}
 
 function vkCmdCopyBufferToImage(VkCommandBuffer $commandBuffer, VkBuffer $srcBuffer, VkImage $dstImage, int $dstImageLayout, int $regionCount, array $pRegions): void {}
 

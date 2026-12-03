@@ -291,6 +291,29 @@ BIND_DESTROY(vkDestroyPipeline, vulkan_ce_VkPipeline, destroy_pipeline)
 BIND_DESTROY(vkDestroyDescriptorSetLayout, vulkan_ce_VkDescriptorSetLayout, destroy_set_layout)
 BIND_DESTROY(vkDestroyDescriptorPool, vulkan_ce_VkDescriptorPool, destroy_pool)
 
+ZEND_FUNCTION(vkResetDescriptorPool)
+{
+	zval *device, *pool;
+	zend_long flags;
+	uint64_t device_value, pool_value;
+	VkResult result;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT(device)
+		Z_PARAM_OBJECT(pool)
+		Z_PARAM_LONG(flags)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!vulkan_device(device, &device_value) || !vulkan_handle_value(pool, vulkan_ce_VkDescriptorPool, 2, &pool_value)) {
+		RETURN_THROWS();
+	}
+	result = vkResetDescriptorPool((VkDevice) (uintptr_t) device_value, (VkDescriptorPool) (uintptr_t) pool_value, (VkDescriptorPoolResetFlags) flags);
+	if (result == VK_SUCCESS) {
+		vulkan_release_children(Z_OBJ_P(pool));
+	}
+	RETURN_LONG((zend_long) result);
+}
+
 ZEND_FUNCTION(vkCreateGraphicsPipelines)
 {
 	zval *device, *infos, *out;

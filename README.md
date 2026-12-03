@@ -108,7 +108,8 @@ released handle's `pointer()` is 0 and it goes to Vulkan as `VK_NULL_HANDLE`.
 A released dispatchable handle is refused (see [Refusals](#refusals)). Destroy
 functions take `null`, as in C.
 `vkDestroyCommandPool` releases its command buffers. `vkDestroyDescriptorPool`
-releases its descriptor sets. Swapchain images are owned by the swapchain:
+releases its descriptor sets, and `vkResetDescriptorPool` releases them and
+keeps the pool. Swapchain images are owned by the swapchain:
 `vkDestroySwapchainKHR` releases them, and PHP does not destroy them.
 A surface created outside this extension (SDL's `SDL_Vulkan_CreateSurface`)
 enters through `VkSurfaceKHR::fromPointer()`. Its parent is unknown, so only

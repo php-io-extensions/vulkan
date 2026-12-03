@@ -1,7 +1,12 @@
 # Log
 
+## 2026-12-03
+
+* **`vkCmdCopyBuffer`** is bound 1:1 with the struct **`VkBufferCopy`** (`srcOffset`, `dstOffset`, `size`), after Angel's `VkBufferCopy*` typemap entry; its region list is read as `vkCmdCopyBufferToImage`'s is, `regionCount` items. No refusal site. `tests/CommandTest.php` copies 24 bytes from offset 16 of one buffer to offset 32 of another and reads the second back through an image, and refuses a list of another struct. 9 passed on php84 and zhp.
+
 ## 2026-12-02
 
+* **`vkResetDescriptorPool`** is bound 1:1. On `VK_SUCCESS` it releases the PHP handles of every descriptor set whose chain reaches the pool and keeps the pool's own (`vulkan_release_children`, beside `vulkan_release_tree` in `src/runtime.c`; [handles](architecture/handles.md)). No refusal site. `tests/DescriptorPoolTest.php` allocates the one set a pool holds, resets, finds the set released and the pool live, and allocates again. 78 passed, 18 skipped on php84 and zhp.
 * **`VkPhysicalDeviceHostImageCopyProperties`** is bound, a `pNext` node of `VkPhysicalDeviceProperties2` (`vkGetPhysicalDeviceProperties2` was bound already): `copySrcLayoutCount` beside `pCopySrcLayouts`, `copyDstLayoutCount` beside `pCopyDstLayouts` as C's two calls, `optimalTilingLayoutUUID` 16 bytes, `identicalMemoryTypeRequirements`. `tests/HostCopyTest.php` makes both calls and reads lists of the counts given.
 * **`VkMemoryToImageCopy::$pHostPointer`** and **`VkImageToMemoryCopy::$pHostPointer`** are `string|int`: a string as before, or an address Vulkan reads or writes in place, trusted, with no copy and no write-back ([bindings](api/bindings.md)).
 * **Site `vulkan-null-address`** (outcome 1, probe `tests/Probes/NullAddressTest.php`): the address 0 is refused in those two properties and in `vkCmdPushConstants` `$pValues` and `vkCmdUpdateBuffer` `$pData`, one check (`vulkan_arg_address`) for all four. Vulkan's registry makes none of the four pointers optional and requires `size`, `dataSize` and a region's extent to be non-zero, so 0 is refused whatever the size. `tests/HostCopyTest.php` copies an image from one mapped address and into another, and refuses 0 in each of the four.

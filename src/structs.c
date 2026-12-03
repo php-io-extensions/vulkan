@@ -97,6 +97,7 @@ zend_class_entry *vulkan_ce_VkClearValue;
 zend_class_entry *vulkan_ce_VkRenderPassBeginInfo;
 zend_class_entry *vulkan_ce_VkOffset3D;
 zend_class_entry *vulkan_ce_VkImageSubresourceLayers;
+zend_class_entry *vulkan_ce_VkBufferCopy;
 zend_class_entry *vulkan_ce_VkBufferImageCopy;
 zend_class_entry *vulkan_ce_VkMemoryToImageCopy;
 zend_class_entry *vulkan_ce_VkImageToMemoryCopy;
@@ -444,6 +445,7 @@ static const vulkan_struct_kind vulkan_kinds[] = {
 	{ &vulkan_ce_VkRenderPassBeginInfo, sizeof(VkRenderPassBeginInfo), vk_VkRenderPassBeginInfo_from },
 	{ &vulkan_ce_VkOffset3D, sizeof(VkOffset3D), vk_VkOffset3D_from },
 	{ &vulkan_ce_VkImageSubresourceLayers, sizeof(VkImageSubresourceLayers), vk_VkImageSubresourceLayers_from },
+	{ &vulkan_ce_VkBufferCopy, sizeof(VkBufferCopy), vk_VkBufferCopy_from },
 	{ &vulkan_ce_VkBufferImageCopy, sizeof(VkBufferImageCopy), vk_VkBufferImageCopy_from },
 	{ &vulkan_ce_VkMemoryToImageCopy, sizeof(VkMemoryToImageCopy), vk_VkMemoryToImageCopy_from },
 	{ &vulkan_ce_VkImageToMemoryCopy, sizeof(VkImageToMemoryCopy), vk_VkImageToMemoryCopy_from },

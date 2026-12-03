@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: d8a0038ee72471a39b5a9de3e421a349f13dcbe4 */
+ * Stub hash: 68336739d0f36e3ba8a562585948d7c4b19b6fc7 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCreateCommandPool, 0, 4, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
@@ -205,6 +205,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdClearColorImage, 0, 6, IS_V
 	ZEND_ARG_TYPE_INFO(0, pRanges, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdCopyBuffer, 0, 5, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
+	ZEND_ARG_OBJ_INFO(0, srcBuffer, VkBuffer, 0)
+	ZEND_ARG_OBJ_INFO(0, dstBuffer, VkBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, regionCount, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, pRegions, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCmdCopyBufferToImage, 0, 6, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, commandBuffer, VkCommandBuffer, 0)
 	ZEND_ARG_OBJ_INFO(0, srcBuffer, VkBuffer, 0)
@@ -392,6 +400,7 @@ ZEND_FUNCTION(vkCmdDrawMeshTasksIndirectEXT);
 ZEND_FUNCTION(vkCmdDrawMeshTasksIndirectCountEXT);
 ZEND_FUNCTION(vkCmdClearAttachments);
 ZEND_FUNCTION(vkCmdClearColorImage);
+ZEND_FUNCTION(vkCmdCopyBuffer);
 ZEND_FUNCTION(vkCmdCopyBufferToImage);
 ZEND_FUNCTION(vkCmdCopyImageToBuffer);
 ZEND_FUNCTION(vkCmdCopyImage);
@@ -461,6 +470,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(vkCmdDrawMeshTasksIndirectCountEXT, arginfo_vkCmdDrawMeshTasksIndirectCountEXT)
 	ZEND_FE(vkCmdClearAttachments, arginfo_vkCmdClearAttachments)
 	ZEND_FE(vkCmdClearColorImage, arginfo_vkCmdClearColorImage)
+	ZEND_FE(vkCmdCopyBuffer, arginfo_vkCmdCopyBuffer)
 	ZEND_FE(vkCmdCopyBufferToImage, arginfo_vkCmdCopyBufferToImage)
 	ZEND_FE(vkCmdCopyImageToBuffer, arginfo_vkCmdCopyImageToBuffer)
 	ZEND_FE(vkCmdCopyImage, arginfo_vkCmdCopyImage)
@@ -911,6 +921,34 @@ static zend_class_entry *register_class_VkImageSubresourceLayers(void)
 	zend_string *property_layerCount_name = zend_string_init("layerCount", sizeof("layerCount") - 1, 1);
 	zend_declare_typed_property(class_entry, property_layerCount_name, &property_layerCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_layerCount_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_VkBufferCopy(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "VkBufferCopy", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
+
+	zval property_srcOffset_default_value;
+	ZVAL_LONG(&property_srcOffset_default_value, 0);
+	zend_string *property_srcOffset_name = zend_string_init("srcOffset", sizeof("srcOffset") - 1, 1);
+	zend_declare_typed_property(class_entry, property_srcOffset_name, &property_srcOffset_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_srcOffset_name);
+
+	zval property_dstOffset_default_value;
+	ZVAL_LONG(&property_dstOffset_default_value, 0);
+	zend_string *property_dstOffset_name = zend_string_init("dstOffset", sizeof("dstOffset") - 1, 1);
+	zend_declare_typed_property(class_entry, property_dstOffset_name, &property_dstOffset_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_dstOffset_name);
+
+	zval property_size_default_value;
+	ZVAL_LONG(&property_size_default_value, 0);
+	zend_string *property_size_name = zend_string_init("size", sizeof("size") - 1, 1);
+	zend_declare_typed_property(class_entry, property_size_name, &property_size_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_size_name);
 
 	return class_entry;
 }

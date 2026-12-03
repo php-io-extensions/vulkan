@@ -94,7 +94,7 @@ void vulkan_register_command(int module_number)
 	H(VkCommandPool); H(VkCommandBuffer); H(VkFence); H(VkSemaphore);
 	S(VkCommandPoolCreateInfo); S(VkCommandBufferAllocateInfo); S(VkCommandBufferInheritanceInfo);
 	S(VkCommandBufferBeginInfo); S(VkClearColorValue); S(VkClearDepthStencilValue); S(VkClearValue);
-	S(VkRenderPassBeginInfo); S(VkOffset3D); S(VkImageSubresourceLayers); S(VkBufferImageCopy);
+	S(VkRenderPassBeginInfo); S(VkOffset3D); S(VkImageSubresourceLayers); S(VkBufferCopy); S(VkBufferImageCopy);
 	S(VkImageCopy); S(VkImageBlit); S(VkMemoryBarrier); S(VkBufferMemoryBarrier); S(VkImageMemoryBarrier); S(VkSubmitInfo);
 	S(VkFenceCreateInfo); S(VkSemaphoreCreateInfo); S(VkClearAttachment); S(VkClearRect);
 	S(VkMemoryToImageCopy); S(VkImageToMemoryCopy); S(VkCopyMemoryToImageInfo); S(VkCopyImageToMemoryInfo); S(VkHostImageLayoutTransitionInfo); S(VkPhysicalDeviceHostImageCopyFeatures);
@@ -489,6 +489,20 @@ ZEND_FUNCTION(vkCmdClearColorImage)
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
 	vkCmdClearColorImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) (uintptr_t) image_value, (VkImageLayout) layout, &clear, (uint32_t) count, items);
+	vulkan_scratch_free(&scratch);
+}
+
+ZEND_FUNCTION(vkCmdCopyBuffer)
+{
+	zval *command, *source, *destination, *regions; zend_long count; uint64_t command_value, source_value, destination_value;
+	void *items; vulkan_scratch scratch;
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(source) Z_PARAM_OBJECT(destination) Z_PARAM_LONG(count) Z_PARAM_ZVAL(regions)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(source, vulkan_ce_VkBuffer, 2, &source_value) || !vulkan_handle_value(destination, vulkan_ce_VkBuffer, 3, &destination_value)) RETURN_THROWS();
+	vulkan_scratch_init(&scratch);
+	if (!vulkan_arg_structs(regions, count, 4, 5, vulkan_ce_VkBufferCopy, sizeof(VkBufferCopy), vk_VkBufferCopy_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
+	vkCmdCopyBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) (uintptr_t) source_value, (VkBuffer) (uintptr_t) destination_value, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 

@@ -66,6 +66,8 @@ bool vulkan_probe_off(const char *id);
 bool vulkan_handle_value(zval *zv, zend_class_entry *ce, uint32_t arg_num, uint64_t *out);
 /* Releases obj and every live handle whose parent chain reaches it. */
 void vulkan_release_tree(zend_object *obj);
+/* Releases every live handle whose parent chain reaches obj, and not obj itself. */
+void vulkan_release_children(zend_object *obj);
 /* False after throwing when count is past the n items of list property name of obj, or (obj NULL) of argument list_arg counted by argument count_arg. */
 bool vulkan_list_count(zend_object *obj, const char *name, uint32_t count, uint32_t n, uint32_t count_arg, uint32_t list_arg);
 /* False after throwing when Vulkan reads size bytes from a string of length bytes. arg_num 0 names what. */

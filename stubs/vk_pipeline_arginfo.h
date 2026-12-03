@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 40a98c1825b41a7fb39c3ba485616970f5ff8df3 */
+ * Stub hash: c8354202e1e1a76a55205b40cf4cda4e3badd7cd */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkCreateRenderPass, 0, 4, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
@@ -103,6 +103,12 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkDestroyDescriptorPool, 0, 3, I
 	ZEND_ARG_TYPE_INFO(0, pAllocator, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkResetDescriptorPool, 0, 3, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
+	ZEND_ARG_OBJ_INFO(0, descriptorPool, VkDescriptorPool, 0)
+	ZEND_ARG_TYPE_INFO(0, flags, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_vkAllocateDescriptorSets, 0, 3, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, device, VkDevice, 0)
 	ZEND_ARG_OBJ_INFO(0, pAllocateInfo, VkDescriptorSetAllocateInfo, 0)
@@ -193,6 +199,7 @@ ZEND_FUNCTION(vkCreateDescriptorSetLayout);
 ZEND_FUNCTION(vkDestroyDescriptorSetLayout);
 ZEND_FUNCTION(vkCreateDescriptorPool);
 ZEND_FUNCTION(vkDestroyDescriptorPool);
+ZEND_FUNCTION(vkResetDescriptorPool);
 ZEND_FUNCTION(vkAllocateDescriptorSets);
 ZEND_FUNCTION(vkUpdateDescriptorSets);
 ZEND_METHOD(VkRenderPass, __construct);
@@ -241,6 +248,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(vkDestroyDescriptorSetLayout, arginfo_vkDestroyDescriptorSetLayout)
 	ZEND_FE(vkCreateDescriptorPool, arginfo_vkCreateDescriptorPool)
 	ZEND_FE(vkDestroyDescriptorPool, arginfo_vkDestroyDescriptorPool)
+	ZEND_FE(vkResetDescriptorPool, arginfo_vkResetDescriptorPool)
 	ZEND_FE(vkAllocateDescriptorSets, arginfo_vkAllocateDescriptorSets)
 	ZEND_FE(vkUpdateDescriptorSets, arginfo_vkUpdateDescriptorSets)
 	ZEND_FE_END
