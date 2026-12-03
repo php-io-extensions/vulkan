@@ -16,6 +16,7 @@ final class. Each struct is a final class whose properties are the C members.
 ## Requirements
 
 - The Vulkan loader and headers. Debian and Raspberry Pi OS: `libvulkan-dev`.
+- On Linux, the Xlib and Wayland client headers for the X11 and Wayland surfaces: `libx11-dev` and `libwayland-dev`. Headers only; no library is linked.
   macOS: `brew install vulkan-loader vulkan-headers molten-vk`.
 - A GPU device. Tests skip the CPU device (llvmpipe). On macOS the device
   tests run through MoltenVK once the instance and device enable portability,
@@ -136,6 +137,10 @@ that extension. `vkGetPhysicalDeviceFeatures2` with a
 A surface over ext-metal uses `CAMetalLayer::pointer()` as
 `VkMetalSurfaceCreateInfoEXT::$pLayer`, with `VK_KHR_surface` and
 `VK_EXT_metal_surface` enabled on the instance, then `vkCreateMetalSurfaceEXT`.
+On Linux, `VkXlibSurfaceCreateInfoKHR` takes an Xlib `Display *` as `$dpy` and a
+`Window` as `$window` (`VK_KHR_xlib_surface`, `vkCreateXlibSurfaceKHR`), and
+`VkWaylandSurfaceCreateInfoKHR` takes a `wl_display *` as `$display` and a
+`wl_surface *` as `$surface` (`VK_KHR_wayland_surface`, `vkCreateWaylandSurfaceKHR`).
 
 Enable portability only where the loader and the device list it. On the Pi
 neither name is present, so the same code leaves the create infos alone:

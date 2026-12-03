@@ -4,7 +4,7 @@ title: Bindings
 description: The Vulkan functions and structs this extension binds, by group.
 tags: [vulkan, api]
 status: draft
-generated: { by: claude-opus/5.5, at: 2026-12-03T03:24:00Z }
+generated: { by: claude-opus/5.5, at: 2026-12-03T06:45:58Z }
 sources:
   - id: stubs
     resource: stubs/
@@ -21,6 +21,8 @@ sources:
 | Commands | `src/vk_command.c` | command pools and buffers, draw (`vkCmdDrawIndirect` among them) and copy and blit, barriers, submit, fences, semaphores; `vkCmdExecuteCommands` takes its secondary buffers as a list beside `commandBufferCount`; `vkCmdDrawMeshTasksEXT`, `vkCmdDrawMeshTasksIndirectEXT` and `vkCmdDrawMeshTasksIndirectCountEXT` (`VK_EXT_mesh_shader`) take a `VkCommandBuffer`, so the proc comes from `vkGetDeviceProcAddr` on the device at the end of the command buffer's parent chain (command buffer, pool, device) and goes through `vulkan-no-proc` |
 | Surfaces | `src/vk_surface.c` | `VkSurfaceKHR`, `VkSwapchainKHR`; capabilities, formats, present modes, acquire, present; `VkPresentRegionsKHR` / `VkPresentRegionKHR` / `VkRectLayerKHR` (incremental present), `VkPresentIdKHR` and `vkWaitForPresentKHR`, `VkPhysicalDevicePresentIdFeaturesKHR` / `PresentWaitFeaturesKHR` (written back by `vkGetPhysicalDeviceFeatures2`), `VkHdrMetadataEXT` / `VkXYColorEXT` and `vkSetHdrMetadataEXT` (void, as C) |
 | Metal surface | `src/vk_metal.c` | `vkCreateMetalSurfaceEXT`, macOS only, loaded with `vkGetInstanceProcAddr` |
+| Xlib surface | `src/vk_xlib.c` | `vkCreateXlibSurfaceKHR`, Linux only, loaded with `vkGetInstanceProcAddr` |
+| Wayland surface | `src/vk_wayland.c` | `vkCreateWaylandSurfaceKHR`, Linux only, loaded with `vkGetInstanceProcAddr` |
 | dmabuf | `src/vk_external.c` | `vkGetMemoryFdKHR`, `vkGetImageDrmFormatModifierPropertiesEXT` via `vkGetDeviceProcAddr`; `vkGetImageSubresourceLayout` |
 
 Every function is a Vulkan entry point; there are no helper functions. There is no FFI: host data moves through `vkCmdUpdateBuffer` (a string or an address, at most 65,536 bytes a call; see [structs](../architecture/structs.md)) and the Vulkan 1.4 host image copies `vkCopyMemoryToImage`, `vkCopyImageToMemory` and `vkTransitionImageLayout` (commands group). A `VkMemoryToImageCopy` or `VkImageToMemoryCopy` region's `$pHostPointer` is `string|int`. A string carries the bytes, which must cover the region's texels at least one byte each (site `vulkan-bytes-length`); for a read the caller gives a string of the size to read and the call fills it. An int is an address Vulkan reads or writes in place, trusted, with nothing copied back; the address 0 is refused (site `vulkan-null-address`). `VkPhysicalDeviceHostImageCopyFeatures` is the `pNext` node that enables and reports the feature. `VkPhysicalDeviceHostImageCopyProperties` is the `pNext` node of `VkPhysicalDeviceProperties2` that `vkGetPhysicalDeviceProperties2` fills: its two layout lists sit beside their counts, read as C's two calls (count 0 asks for the count; a count sizes the list the device writes), with `optimalTilingLayoutUUID` as 16 bytes and `identicalMemoryTypeRequirements` a bool. The images need `VK_IMAGE_USAGE_HOST_TRANSFER_BIT`.

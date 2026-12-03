@@ -40,6 +40,12 @@ void vulkan_register_external(int module_number);
 #ifdef VK_USE_PLATFORM_METAL_EXT
 void vulkan_register_metal(int module_number);
 #endif
+#ifdef VK_USE_PLATFORM_XLIB_KHR
+void vulkan_register_xlib(int module_number);
+#endif
+#ifdef VK_USE_PLATFORM_WAYLAND_KHR
+void vulkan_register_wayland(int module_number);
+#endif
 
 PHP_MINIT_FUNCTION(vulkan)
 {
@@ -55,6 +61,12 @@ PHP_MINIT_FUNCTION(vulkan)
 	vulkan_register_external(module_number);
 #ifdef VK_USE_PLATFORM_METAL_EXT
 	vulkan_register_metal(module_number);
+#endif
+#ifdef VK_USE_PLATFORM_XLIB_KHR
+	vulkan_register_xlib(module_number);
+#endif
+#ifdef VK_USE_PLATFORM_WAYLAND_KHR
+	vulkan_register_wayland(module_number);
 #endif
 
 	return SUCCESS;

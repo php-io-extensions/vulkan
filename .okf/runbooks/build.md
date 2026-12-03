@@ -4,7 +4,7 @@ title: Build, install, test
 description: How ext-vulkan is built on the Mac and on the Pi, and what those machines measured.
 tags: [vulkan, build, pi, macos]
 status: draft
-generated: { by: grok/4.7, at: 2026-10-05T09:30:00-04:00 }
+generated: { by: claude-opus/5.5, at: 2026-12-03T06:45:58Z }
 sources:
   - id: installers
     resource: install-macos.sh
@@ -29,7 +29,7 @@ sources:
 
 Mac: `./install-macos.sh` builds a disposable copy for Homebrew `php@8.4` and `php@8.4-zts`, signs the `.so`, and writes `30-vulkan.ini`. It checks `pkg-config --exists vulkan`.
 
-Pi: the Mac tree is authoritative. Copy with `fnk` (`COPYFILE_DISABLE=1 tar --no-mac-metadata --exclude .git`), then `./install-debian-trixie.sh`. That checks `vulkan >= 1.3` (`apt install libvulkan-dev`), prefers the distro pkg-config path, and removes the phpize output afterwards.
+Pi: the Mac tree is authoritative. Copy with `fnk` (`COPYFILE_DISABLE=1 tar --no-mac-metadata --exclude .git`), then `./install-debian-trixie.sh`. That checks `vulkan >= 1.3` (`apt install libvulkan-dev`) and the Xlib and Wayland client headers (`apt install libx11-dev libwayland-dev`; `configure` fails without either, naming the package), prefers the distro pkg-config path, and removes the phpize output afterwards.
 
 # Test
 

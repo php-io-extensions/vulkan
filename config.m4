@@ -52,6 +52,18 @@ if test "$PHP_VULKAN" != "no"; then
       VULKAN_SOURCES="$VULKAN_SOURCES src/vk_metal.c"
       VULKAN_CFLAGS_EXTRA="$VULKAN_CFLAGS_EXTRA -DVK_USE_PLATFORM_METAL_EXT"
       ;;
+    linux*)
+      dnl vulkan_xlib.h and vulkan_wayland.h name Xlib's and libwayland-client's types: their
+      dnl headers are needed, their libraries are not (the create calls come from
+      dnl vkGetInstanceProcAddr).
+      PKG_CHECK_MODULES([VULKAN_X11], [x11], [],
+        [AC_MSG_ERROR([ext-vulkan needs the Xlib headers: Debian libx11-dev])])
+      PKG_CHECK_MODULES([VULKAN_WAYLAND], [wayland-client], [],
+        [AC_MSG_ERROR([ext-vulkan needs the Wayland client headers: Debian libwayland-dev])])
+      PHP_EVAL_INCLINE([$VULKAN_X11_CFLAGS $VULKAN_WAYLAND_CFLAGS])
+      VULKAN_SOURCES="$VULKAN_SOURCES src/vk_xlib.c src/vk_wayland.c"
+      VULKAN_CFLAGS_EXTRA="$VULKAN_CFLAGS_EXTRA -DVK_USE_PLATFORM_XLIB_KHR -DVK_USE_PLATFORM_WAYLAND_KHR"
+      ;;
   esac
 
   PHP_SUBST([VULKAN_SHARED_LIBADD])

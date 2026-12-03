@@ -82,6 +82,9 @@ command -v cc >/dev/null 2>&1 || die "cc not found — install: apt install buil
 if ! pkg-config --exists 'vulkan >= 1.3'; then
     die "vulkan >= 1.3 not found — install: apt install libvulkan-dev"
 fi
+if ! pkg-config --exists x11 wayland-client; then
+    die "Xlib and Wayland client headers not found — install: apt install libx11-dev libwayland-dev"
+fi
 
 PHP_BIN_REAL="$(php -r 'echo PHP_BINARY;' 2>/dev/null)"
 PHP_BIN_DIR="$(dirname "$PHP_BIN_REAL")"
