@@ -103,7 +103,7 @@ ZEND_FUNCTION(vkAllocateMemory)
 	}
 	result = vkAllocateMemory((VkDevice) (uintptr_t) device_value, &allocate, ALLOCATOR(allocator), &memory);
 	vulkan_scratch_free(&scratch);
-	vulkan_box_result(out, result, (uint64_t) (uintptr_t) memory, vulkan_ce_VkDeviceMemory, Z_OBJ_P(device));
+	vulkan_box_result(out, result, (uint64_t) memory, vulkan_ce_VkDeviceMemory, Z_OBJ_P(device));
 	RETURN_LONG((zend_long) result);
 }
 
@@ -123,7 +123,7 @@ ZEND_FUNCTION(vkFreeMemory)
 		|| (memory && !vulkan_handle_value(memory, vulkan_ce_VkDeviceMemory, 2, &memory_value))) {
 		RETURN_THROWS();
 	}
-	vkFreeMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) (uintptr_t) memory_value, ALLOCATOR(allocator));
+	vkFreeMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) memory_value, ALLOCATOR(allocator));
 	if (memory) {
 		vulkan_release_tree(Z_OBJ_P(memory));
 	}
@@ -150,7 +150,7 @@ ZEND_FUNCTION(vkMapMemory)
 	if (!vulkan_device(device, 1, &device_value) || !vulkan_handle_value(memory, vulkan_ce_VkDeviceMemory, 2, &memory_value)) {
 		RETURN_THROWS();
 	}
-	result = vkMapMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) (uintptr_t) memory_value, (VkDeviceSize) offset, (VkDeviceSize) size, (VkMemoryMapFlags) flags, &data);
+	result = vkMapMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) memory_value, (VkDeviceSize) offset, (VkDeviceSize) size, (VkMemoryMapFlags) flags, &data);
 	ZVAL_LONG(&boxed, (zend_long) (uintptr_t) data);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);
@@ -169,7 +169,7 @@ ZEND_FUNCTION(vkUnmapMemory)
 	if (!vulkan_device(device, 1, &device_value) || !vulkan_handle_value(memory, vulkan_ce_VkDeviceMemory, 2, &memory_value)) {
 		RETURN_THROWS();
 	}
-	vkUnmapMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) (uintptr_t) memory_value);
+	vkUnmapMemory((VkDevice) (uintptr_t) device_value, (VkDeviceMemory) memory_value);
 }
 
 static void vulkan_memory_ranges(INTERNAL_FUNCTION_PARAMETERS, VkResult (*call)(VkDevice, uint32_t, const VkMappedMemoryRange *))
@@ -237,7 +237,7 @@ ZEND_FUNCTION(vkCreateBuffer)
 	}
 	result = vkCreateBuffer((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &buffer);
 	vulkan_scratch_free(&scratch);
-	vulkan_box_result(out, result, (uint64_t) (uintptr_t) buffer, vulkan_ce_VkBuffer, Z_OBJ_P(device));
+	vulkan_box_result(out, result, (uint64_t) buffer, vulkan_ce_VkBuffer, Z_OBJ_P(device));
 	RETURN_LONG((zend_long) result);
 }
 
@@ -257,7 +257,7 @@ ZEND_FUNCTION(vkDestroyBuffer)
 		|| (buffer && !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value))) {
 		RETURN_THROWS();
 	}
-	vkDestroyBuffer((VkDevice) (uintptr_t) device_value, (VkBuffer) (uintptr_t) buffer_value, ALLOCATOR(allocator));
+	vkDestroyBuffer((VkDevice) (uintptr_t) device_value, (VkBuffer) buffer_value, ALLOCATOR(allocator));
 	if (buffer) {
 		vulkan_release_tree(Z_OBJ_P(buffer));
 	}
@@ -279,7 +279,7 @@ ZEND_FUNCTION(vkGetBufferMemoryRequirements)
 	if (!vulkan_device(device, 1, &device_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value)) {
 		RETURN_THROWS();
 	}
-	vkGetBufferMemoryRequirements((VkDevice) (uintptr_t) device_value, (VkBuffer) (uintptr_t) buffer_value, &requirements);
+	vkGetBufferMemoryRequirements((VkDevice) (uintptr_t) device_value, (VkBuffer) buffer_value, &requirements);
 	vk_VkMemoryRequirements_to(&requirements, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -302,7 +302,7 @@ ZEND_FUNCTION(vkBindBufferMemory)
 		|| !vulkan_handle_value(memory, vulkan_ce_VkDeviceMemory, 3, &memory_value)) {
 		RETURN_THROWS();
 	}
-	RETURN_LONG((zend_long) vkBindBufferMemory((VkDevice) (uintptr_t) device_value, (VkBuffer) (uintptr_t) buffer_value, (VkDeviceMemory) (uintptr_t) memory_value, (VkDeviceSize) offset));
+	RETURN_LONG((zend_long) vkBindBufferMemory((VkDevice) (uintptr_t) device_value, (VkBuffer) buffer_value, (VkDeviceMemory) memory_value, (VkDeviceSize) offset));
 }
 
 ZEND_FUNCTION(vkCreateImage)
@@ -332,7 +332,7 @@ ZEND_FUNCTION(vkCreateImage)
 	}
 	result = vkCreateImage((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &image);
 	vulkan_scratch_free(&scratch);
-	vulkan_box_result(out, result, (uint64_t) (uintptr_t) image, vulkan_ce_VkImage, Z_OBJ_P(device));
+	vulkan_box_result(out, result, (uint64_t) image, vulkan_ce_VkImage, Z_OBJ_P(device));
 	RETURN_LONG((zend_long) result);
 }
 
@@ -352,7 +352,7 @@ ZEND_FUNCTION(vkDestroyImage)
 		|| (image && !vulkan_handle_value(image, vulkan_ce_VkImage, 2, &image_value))) {
 		RETURN_THROWS();
 	}
-	vkDestroyImage((VkDevice) (uintptr_t) device_value, (VkImage) (uintptr_t) image_value, ALLOCATOR(allocator));
+	vkDestroyImage((VkDevice) (uintptr_t) device_value, (VkImage) image_value, ALLOCATOR(allocator));
 	if (image) {
 		vulkan_release_tree(Z_OBJ_P(image));
 	}
@@ -374,7 +374,7 @@ ZEND_FUNCTION(vkGetImageMemoryRequirements)
 	if (!vulkan_device(device, 1, &device_value) || !vulkan_handle_value(image, vulkan_ce_VkImage, 2, &image_value)) {
 		RETURN_THROWS();
 	}
-	vkGetImageMemoryRequirements((VkDevice) (uintptr_t) device_value, (VkImage) (uintptr_t) image_value, &requirements);
+	vkGetImageMemoryRequirements((VkDevice) (uintptr_t) device_value, (VkImage) image_value, &requirements);
 	vk_VkMemoryRequirements_to(&requirements, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -397,7 +397,7 @@ ZEND_FUNCTION(vkBindImageMemory)
 		|| !vulkan_handle_value(memory, vulkan_ce_VkDeviceMemory, 3, &memory_value)) {
 		RETURN_THROWS();
 	}
-	RETURN_LONG((zend_long) vkBindImageMemory((VkDevice) (uintptr_t) device_value, (VkImage) (uintptr_t) image_value, (VkDeviceMemory) (uintptr_t) memory_value, (VkDeviceSize) offset));
+	RETURN_LONG((zend_long) vkBindImageMemory((VkDevice) (uintptr_t) device_value, (VkImage) image_value, (VkDeviceMemory) memory_value, (VkDeviceSize) offset));
 }
 
 ZEND_FUNCTION(vkCreateImageView)
@@ -427,7 +427,7 @@ ZEND_FUNCTION(vkCreateImageView)
 	}
 	result = vkCreateImageView((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &view);
 	vulkan_scratch_free(&scratch);
-	vulkan_box_result(out, result, (uint64_t) (uintptr_t) view, vulkan_ce_VkImageView, Z_OBJ_P(device));
+	vulkan_box_result(out, result, (uint64_t) view, vulkan_ce_VkImageView, Z_OBJ_P(device));
 	RETURN_LONG((zend_long) result);
 }
 
@@ -447,7 +447,7 @@ ZEND_FUNCTION(vkDestroyImageView)
 		|| (view && !vulkan_handle_value(view, vulkan_ce_VkImageView, 2, &view_value))) {
 		RETURN_THROWS();
 	}
-	vkDestroyImageView((VkDevice) (uintptr_t) device_value, (VkImageView) (uintptr_t) view_value, ALLOCATOR(allocator));
+	vkDestroyImageView((VkDevice) (uintptr_t) device_value, (VkImageView) view_value, ALLOCATOR(allocator));
 	if (view) {
 		vulkan_release_tree(Z_OBJ_P(view));
 	}
@@ -480,7 +480,7 @@ ZEND_FUNCTION(vkCreateSampler)
 	}
 	result = vkCreateSampler((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &sampler);
 	vulkan_scratch_free(&scratch);
-	vulkan_box_result(out, result, (uint64_t) (uintptr_t) sampler, vulkan_ce_VkSampler, Z_OBJ_P(device));
+	vulkan_box_result(out, result, (uint64_t) sampler, vulkan_ce_VkSampler, Z_OBJ_P(device));
 	RETURN_LONG((zend_long) result);
 }
 
@@ -500,7 +500,7 @@ ZEND_FUNCTION(vkDestroySampler)
 		|| (sampler && !vulkan_handle_value(sampler, vulkan_ce_VkSampler, 2, &sampler_value))) {
 		RETURN_THROWS();
 	}
-	vkDestroySampler((VkDevice) (uintptr_t) device_value, (VkSampler) (uintptr_t) sampler_value, ALLOCATOR(allocator));
+	vkDestroySampler((VkDevice) (uintptr_t) device_value, (VkSampler) sampler_value, ALLOCATOR(allocator));
 	if (sampler) {
 		vulkan_release_tree(Z_OBJ_P(sampler));
 	}

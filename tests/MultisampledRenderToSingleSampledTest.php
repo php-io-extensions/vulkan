@@ -33,7 +33,14 @@ function msrtssDevice(): ?array
         vkEnumerateDeviceExtensionProperties($physical, null, $count, $available);
         $names = array_map(fn (VkExtensionProperties $e): string => $e->extensionName, $available);
         if (in_array(VK_EXT_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXTENSION_NAME, $names, true)) {
-            break;
+            vkGetPhysicalDeviceProperties($physical, $properties);
+            $features = new VkPhysicalDeviceFeatures2();
+            $features->pNext = $supported = new VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT();
+            $supported->pNext = $copy = new VkPhysicalDeviceHostImageCopyFeatures();
+            vkGetPhysicalDeviceFeatures2($physical, $features);
+            if ($properties->apiVersion >= VK_API_VERSION_1_4 && $copy->hostImageCopy && $supported->multisampledRenderToSingleSampled) {
+                break;
+            }
         }
         unset($physical);
     }
@@ -91,7 +98,8 @@ function msrtssMemoryType(int $typeBits, int $properties): int
  */
 function msrtssRender(int $rasterizationSamples, int $tiling = VK_IMAGE_TILING_OPTIMAL): string
 {
-    [, , $device, $queue, $family] = msrtssOrSkip();
+    [, $physical, $device, $queue, $family] = msrtssOrSkip();
+    requireRenderDevice($physical);
 
     $imageInfo = new VkImageCreateInfo();
     $imageInfo->flags = VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT;

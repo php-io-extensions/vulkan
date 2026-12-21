@@ -31,7 +31,14 @@ function meshDevice(): ?array
         vkEnumerateDeviceExtensionProperties($physical, null, $count, $available);
         $names = array_map(fn (VkExtensionProperties $e): string => $e->extensionName, $available);
         if (in_array('VK_EXT_mesh_shader', $names, true)) {
-            break;
+            vkGetPhysicalDeviceProperties($physical, $properties);
+            $features = new VkPhysicalDeviceFeatures2();
+            $features->pNext = $supported = new VkPhysicalDeviceMeshShaderFeaturesEXT();
+            $supported->pNext = $copy = new VkPhysicalDeviceHostImageCopyFeatures();
+            vkGetPhysicalDeviceFeatures2($physical, $features);
+            if ($properties->apiVersion >= VK_API_VERSION_1_4 && $copy->hostImageCopy && $supported->meshShader) {
+                break;
+            }
         }
         unset($physical);
     }
@@ -123,7 +130,8 @@ function meshIndirectBarrier(VkCommandBuffer $cmd): void
  */
 function meshRender(Closure $draw, ?Closure $prepare = null): string
 {
-    [, , $device, $queue, $family] = meshOrSkip();
+    [, $physical, $device, $queue, $family] = meshOrSkip();
+    requireRenderDevice($physical);
 
     $imageInfo = new VkImageCreateInfo();
     $imageInfo->imageType = VK_IMAGE_TYPE_2D;

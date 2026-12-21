@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
-        php: ['8.4', '8.5']
+        os: [ubuntu-24.04, macos-15, macos-26]
+        php: ['8.4', '8.5', '8.6']
         ts: [nts, zts]
 
     steps:
@@ -23,7 +23,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          tools: none
+          tools: composer
         env:
           phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
 
@@ -34,10 +34,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config cmake libvulkan-dev
-          curl -fsSL https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz | tar -xz -C /tmp
-          cmake -S /tmp/Vulkan-Headers-1.4.309 -B /tmp/vulkan-headers-build
-          sudo cmake --install /tmp/vulkan-headers-build
+            pkg-config libvulkan-dev libx11-dev libwayland-dev mesa-vulkan-drivers
+          curl -fsSL --retry 4 https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz -o /tmp/vulkan.tar.gz
+          echo '437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10  /tmp/vulkan.tar.gz' | sha256sum -c -
+          sudo tar -xzf /tmp/vulkan.tar.gz -C /usr/local --strip-components=1 Vulkan-Headers-1.4.309/include
 
       - name: Install Vulkan (macOS)
         if: runner.os == 'macOS'
@@ -53,3 +53,8 @@ jobs:
         run: |
           php -n -d extension="$PWD/modules/vulkan.so" -r 'exit(extension_loaded("vulkan") ? 0 : 1);'
           php -n -d extension="$PWD/modules/vulkan.so" --ri vulkan
+
+      - name: Test
+        run: |
+          composer install --no-interaction --no-progress
+          php -d extension="$PWD/modules/vulkan.so" -d memory_limit=128M vendor/bin/pest --ci

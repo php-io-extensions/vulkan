@@ -76,7 +76,7 @@ bool vk_VkCommandBufferAllocateInfo_from(zend_object *obj, void *raw, vulkan_scr
 	dst->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "commandPool", vulkan_ce_VkCommandPool, &handle)) return false;
-	dst->commandPool = (VkCommandPool) (uintptr_t) handle;
+	dst->commandPool = (VkCommandPool) handle;
 	return vulkan_u32(obj, "level", &dst->level) && vulkan_u32(obj, "commandBufferCount", &dst->commandBufferCount);
 }
 void vk_VkCommandBufferAllocateInfo_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkCommandBufferAllocateInfo); }
@@ -90,8 +90,8 @@ bool vk_VkCommandBufferInheritanceInfo_from(zend_object *obj, void *raw, vulkan_
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "renderPass", vulkan_ce_VkRenderPass, &render_pass)) return false;
 	if (!vulkan_handle_prop(obj, "framebuffer", vulkan_ce_VkFramebuffer, &framebuffer)) return false;
-	dst->renderPass = (VkRenderPass) (uintptr_t) render_pass;
-	dst->framebuffer = (VkFramebuffer) (uintptr_t) framebuffer;
+	dst->renderPass = (VkRenderPass) render_pass;
+	dst->framebuffer = (VkFramebuffer) framebuffer;
 	return vulkan_u32(obj, "subpass", &dst->subpass)
 		&& vulkan_bool32(obj, "occlusionQueryEnable", &dst->occlusionQueryEnable)
 		&& vulkan_u32(obj, "queryFlags", &dst->queryFlags)
@@ -253,7 +253,7 @@ bool vk_VkCopyMemoryToImageInfo_from(zend_object *obj, void *raw, vulkan_scratch
 	dst->sType = VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INFO;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "dstImage", vulkan_ce_VkImage, &image)) return false;
-	dst->dstImage = (VkImage) (uintptr_t) image;
+	dst->dstImage = (VkImage) image;
 	return vulkan_u32(obj, "flags", &dst->flags)
 		&& vulkan_u32(obj, "dstImageLayout", &dst->dstImageLayout)
 		&& vulkan_u32(obj, "regionCount", &dst->regionCount)
@@ -269,7 +269,7 @@ bool vk_VkCopyImageToMemoryInfo_from(zend_object *obj, void *raw, vulkan_scratch
 	dst->sType = VK_STRUCTURE_TYPE_COPY_IMAGE_TO_MEMORY_INFO;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "srcImage", vulkan_ce_VkImage, &image)) return false;
-	dst->srcImage = (VkImage) (uintptr_t) image;
+	dst->srcImage = (VkImage) image;
 	return vulkan_u32(obj, "flags", &dst->flags)
 		&& vulkan_u32(obj, "srcImageLayout", &dst->srcImageLayout)
 		&& vulkan_u32(obj, "regionCount", &dst->regionCount)
@@ -285,7 +285,7 @@ bool vk_VkHostImageLayoutTransitionInfo_from(zend_object *obj, void *raw, vulkan
 	dst->sType = VK_STRUCTURE_TYPE_HOST_IMAGE_LAYOUT_TRANSITION_INFO;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "image", vulkan_ce_VkImage, &image)) return false;
-	dst->image = (VkImage) (uintptr_t) image;
+	dst->image = (VkImage) image;
 	return vulkan_u32(obj, "oldLayout", &dst->oldLayout)
 		&& vulkan_u32(obj, "newLayout", &dst->newLayout)
 		&& vulkan_nested(obj, "subresourceRange", vulkan_ce_VkImageSubresourceRange, vk_VkImageSubresourceRange_from, &dst->subresourceRange, scratch);
@@ -314,10 +314,10 @@ bool vk_VkPhysicalDeviceHostImageCopyProperties_from(zend_object *obj, void *raw
 	dst->pNext = (void *) next;
 	if (!vulkan_u32(obj, "copySrcLayoutCount", &dst->copySrcLayoutCount) || !vulkan_u32(obj, "copyDstLayoutCount", &dst->copyDstLayoutCount)) return false;
 	if (dst->copySrcLayoutCount > 0) {
-		dst->pCopySrcLayouts = vulkan_scratch_alloc(scratch, sizeof(VkImageLayout) * dst->copySrcLayoutCount);
+		dst->pCopySrcLayouts = vulkan_scratch_array(scratch, dst->copySrcLayoutCount, sizeof(VkImageLayout));
 	}
 	if (dst->copyDstLayoutCount > 0) {
-		dst->pCopyDstLayouts = vulkan_scratch_alloc(scratch, sizeof(VkImageLayout) * dst->copyDstLayoutCount);
+		dst->pCopyDstLayouts = vulkan_scratch_array(scratch, dst->copyDstLayoutCount, sizeof(VkImageLayout));
 	}
 	return true;
 }
@@ -353,7 +353,7 @@ bool vk_VkBufferMemoryBarrier_from(zend_object *obj, void *raw, vulkan_scratch *
 	dst->sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "buffer", vulkan_ce_VkBuffer, &buffer)) return false;
-	dst->buffer = (VkBuffer) (uintptr_t) buffer;
+	dst->buffer = (VkBuffer) buffer;
 	return vulkan_u32(obj, "srcAccessMask", &dst->srcAccessMask)
 		&& vulkan_u32(obj, "dstAccessMask", &dst->dstAccessMask)
 		&& vulkan_u32(obj, "srcQueueFamilyIndex", &dst->srcQueueFamilyIndex)
@@ -370,7 +370,7 @@ bool vk_VkImageMemoryBarrier_from(zend_object *obj, void *raw, vulkan_scratch *s
 	dst->sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "image", vulkan_ce_VkImage, &image)) return false;
-	dst->image = (VkImage) (uintptr_t) image;
+	dst->image = (VkImage) image;
 	return vulkan_u32(obj, "srcAccessMask", &dst->srcAccessMask)
 		&& vulkan_u32(obj, "dstAccessMask", &dst->dstAccessMask)
 		&& vulkan_u32(obj, "oldLayout", &dst->oldLayout)
@@ -403,7 +403,7 @@ bool vk_VkSubmitInfo_from(zend_object *obj, void *raw, vulkan_scratch *scratch, 
 	if (!vulkan_handle_list(obj, "pSignalSemaphores", vulkan_ce_VkSemaphore, &signals, &dst->signalSemaphoreCount, scratch)) return false;
 	dst->pWaitSemaphores = (const VkSemaphore *) waits;
 	dst->pWaitDstStageMask = (const VkPipelineStageFlags *) stages;
-	dst->pCommandBuffers = (const VkCommandBuffer *) buffers;
+	dst->pCommandBuffers = vulkan_command_buffers(buffers, dst->commandBufferCount, scratch);
 	dst->pSignalSemaphores = (const VkSemaphore *) signals;
 	return true;
 }
@@ -439,8 +439,8 @@ bool vk_VkRenderPassBeginInfo_from(zend_object *obj, void *raw, vulkan_scratch *
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "renderPass", vulkan_ce_VkRenderPass, &render_pass)) return false;
 	if (!vulkan_handle_prop(obj, "framebuffer", vulkan_ce_VkFramebuffer, &framebuffer)) return false;
-	dst->renderPass = (VkRenderPass) (uintptr_t) render_pass;
-	dst->framebuffer = (VkFramebuffer) (uintptr_t) framebuffer;
+	dst->renderPass = (VkRenderPass) render_pass;
+	dst->framebuffer = (VkFramebuffer) framebuffer;
 	if (!vulkan_struct_value(obj, "renderArea", vulkan_ce_VkRect2D, vk_VkRect2D_from, &dst->renderArea, scratch, visited)) return false;
 	if (!vulkan_u32(obj, "clearValueCount", &dst->clearValueCount)) return false;
 	if (!vulkan_struct_list(obj, "pClearValues", vulkan_ce_VkClearValue, sizeof(VkClearValue), vk_VkClearValue_from, &clears, &dst->clearValueCount, scratch, visited)) return false;

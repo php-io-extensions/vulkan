@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+it('represents the whole allocation sentinel on both integer widths', function (): void {
+    expect(VK_WHOLE_SIZE)->toBe(-1);
+});
+
 // The bytes reach the host-visible memory through the GPU (vkCmdUpdateBuffer) and come back through a host-transfer image.
 it('maps host-visible memory to an address, flushes, invalidates and unmaps it, and the bytes the GPU writes into it come back', function (): void {
     requireHostCopy();
@@ -11,7 +15,7 @@ it('maps host-visible memory to an address, flushes, invalidates and unmaps it, 
     $bytes = random_bytes(256);
 
     expect(vkMapMemory($device, $memory, 0, VK_WHOLE_SIZE, 0, $address))->toBe(VK_SUCCESS)
-        ->and($address)->toBeGreaterThan(0);
+        ->and($address)->not->toBe(0);
 
     $copy = new VkBufferImageCopy();
     $copy->imageSubresource->aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;

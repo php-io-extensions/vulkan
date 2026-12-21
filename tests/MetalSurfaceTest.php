@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 it('makes a surface over a CAMetalLayer and a swapchain on it', function (): void {
+    gpu();
     $info = portabilityInstance([VK_KHR_SURFACE_EXTENSION_NAME, VK_EXT_METAL_SURFACE_EXTENSION_NAME]);
     expect(vkCreateInstance($info, 0, $instance))->toBe(VK_SUCCESS);
 
     $layer = CAMetalLayer::layer();
     $layer->setDevice(MTLCreateSystemDefaultDevice());
     $layer->setPixelFormat(MTLPixelFormat::BGRA8_UNORM);
-    $layer->setDrawableSize(new NSSize(160.0, 120.0));
+    $layer->setDrawableSize([160.0, 120.0]);
     $surfaceInfo = new VkMetalSurfaceCreateInfoEXT();
     $surfaceInfo->pLayer = $layer->pointer();
 

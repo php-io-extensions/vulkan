@@ -5,18 +5,14 @@ declare(strict_types=1);
 /*
  * Every stub declaration is what the loaded extension exposes: the stubs are
  * the source of truth, so a binding missing from the build fails here.
- * vk_metal.stub.php is built on macOS only.
+ * Platform stubs and constants follow config.m4.
  */
 
 function stubFiles(): array
 {
     $files = glob(__DIR__ . '/../stubs/*.stub.php') ?: [];
-    if (PHP_OS_FAMILY !== 'Darwin') {
-        $files = array_values(array_filter(
-            $files,
-            static fn (string $file): bool => ! str_ends_with($file, 'vk_metal.stub.php'),
-        ));
-    }
+    $excluded = MAC ? ['vk_xlib.stub.php', 'vk_wayland.stub.php'] : ['vk_metal.stub.php'];
+    $files = array_filter($files, static fn (string $file): bool => ! in_array(basename($file), $excluded, true));
     sort($files);
 
     return $files;
@@ -51,14 +47,13 @@ it('exposes every class, method, function and constant the stubs declare', funct
     }
 
     foreach (stubFiles() as $stub) {
-        $metalOnly = false;
+        $skip = false;
         foreach (file($stub) as $line) {
-            // The Metal extension name is registered only where vulkan_metal.h is built (macOS).
-            if (str_starts_with($line, '#ifdef VK_USE_PLATFORM_METAL_EXT')) {
-                $metalOnly = PHP_OS_FAMILY !== 'Darwin';
+            if (str_starts_with($line, '#ifdef VK_USE_PLATFORM_')) {
+                $skip = str_contains($line, 'METAL_EXT') !== MAC;
             } elseif (str_starts_with($line, '#endif')) {
-                $metalOnly = false;
-            } elseif ($metalOnly) {
+                $skip = false;
+            } elseif ($skip) {
                 continue;
             } elseif (preg_match('/^function\s+(\w+)/', $line, $m)) {
                 expect(function_exists($m[1]))->toBeTrue("{$m[1]}() is missing");
@@ -70,5 +65,5 @@ it('exposes every class, method, function and constant the stubs declare', funct
 });
 
 it('reports its version', function (): void {
-    expect(phpversion('vulkan'))->toBe('0.11.1');
+    expect(phpversion('vulkan'))->toBe('0.12.0');
 });

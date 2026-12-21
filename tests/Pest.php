@@ -115,6 +115,17 @@ function gpu(): array
     return vulkan() ?? test()->markTestSkipped('no Vulkan GPU');
 }
 
+/** The optional rendering suites can also run on a software Vulkan device. */
+function requireRenderDevice(VkPhysicalDevice $physical): void
+{
+    if (PHP_INT_SIZE === 4) {
+        vkGetPhysicalDeviceProperties($physical, $properties);
+        if ($properties->deviceType === VK_PHYSICAL_DEVICE_TYPE_CPU && str_starts_with($properties->deviceName, 'llvmpipe')) {
+            test()->markTestSkipped('32-bit llvmpipe aborts while recording graphics commands');
+        }
+    }
+}
+
 /** First memory type whose index is set in $typeBits and whose flags include every bit of $properties. */
 function memoryType(int $typeBits, int $properties): int
 {

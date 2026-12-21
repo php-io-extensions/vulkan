@@ -19,7 +19,7 @@ bool vk_VkMetalSurfaceCreateInfoEXT_from(zend_object *obj, void *raw, vulkan_scr
 			zend_type_error("VkMetalSurfaceCreateInfoEXT::$pLayer must be an int");
 			return false;
 		}
-		dst->pLayer = (const CAMetalLayer *) (uintptr_t) Z_LVAL_P(zv);
+		dst->pLayer = (CAMetalLayer *) (uintptr_t) Z_LVAL_P(zv);
 	}
 	return true;
 }
@@ -62,7 +62,7 @@ ZEND_FUNCTION(vkCreateMetalSurfaceEXT)
 	}
 	result = create_surface((VkInstance) (uintptr_t) instance_value, &create, (const VkAllocationCallbacks *) (uintptr_t) allocator, &surface);
 	vulkan_scratch_free(&scratch);
-	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) (uintptr_t) surface, vulkan_ce_VkSurfaceKHR, Z_OBJ_P(instance));
+	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) surface, vulkan_ce_VkSurfaceKHR, Z_OBJ_P(instance));
 	else ZVAL_NULL(&boxed);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);

@@ -71,6 +71,11 @@ $types = [
 $extensionNames = [
     'VK_KHR_SURFACE_EXTENSION_NAME',
     'VK_KHR_SWAPCHAIN_EXTENSION_NAME',
+    'VK_KHR_INCREMENTAL_PRESENT_EXTENSION_NAME',
+    'VK_KHR_PRESENT_ID_EXTENSION_NAME',
+    'VK_KHR_PRESENT_WAIT_EXTENSION_NAME',
+    'VK_EXT_HDR_METADATA_EXTENSION_NAME',
+    'VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME',
     'VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME',
     'VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME',
     'VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_EXTENSION_NAME',
@@ -207,7 +212,8 @@ foreach ([
     'VK_FALSE',
     'VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT',
 ] as $name) {
-    $emitInt($name, $name);
+    // VK_WHOLE_SIZE is UINT64_MAX. PHP passes its signed representation back as -1.
+    $emitInt($name, $name === 'VK_WHOLE_SIZE' ? '(zend_long) VK_WHOLE_SIZE' : $name);
 }
 
 foreach ($extensionNames as $name) {
@@ -217,12 +223,16 @@ foreach ($extensionNames as $name) {
 // vulkan_beta.h: VK_ENABLE_BETA_EXTENSIONS is defined before vulkan.h is included.
 $emitString('VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME');
 $emitString('VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME');
-// vulkan_metal.h is included only where VK_USE_PLATFORM_METAL_EXT is defined (macOS).
-$out[] = '#ifdef VK_USE_PLATFORM_METAL_EXT';
-$emitString('VK_EXT_METAL_SURFACE_EXTENSION_NAME');
-$out[] = '#endif';
-$out[] = '';
-
+foreach ([
+    'VK_USE_PLATFORM_METAL_EXT' => 'VK_EXT_METAL_SURFACE_EXTENSION_NAME',
+    'VK_USE_PLATFORM_XLIB_KHR' => 'VK_KHR_XLIB_SURFACE_EXTENSION_NAME',
+    'VK_USE_PLATFORM_WAYLAND_KHR' => 'VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME',
+] as $platform => $name) {
+    $out[] = '#ifdef ' . $platform;
+    $emitString($name);
+    $out[] = '#endif';
+    $out[] = '';
+}
 
 $target = dirname(__DIR__) . '/stubs/vk_constants.stub.php';
 if (! is_dir(dirname($target))) {

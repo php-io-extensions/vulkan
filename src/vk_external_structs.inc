@@ -26,8 +26,8 @@ bool vk_VkMemoryDedicatedAllocateInfo_from(zend_object *obj, void *raw, vulkan_s
 	dst->sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "image", vulkan_ce_VkImage, &image) || !vulkan_handle_prop(obj, "buffer", vulkan_ce_VkBuffer, &buffer)) return false;
-	dst->image = (VkImage) (uintptr_t) image;
-	dst->buffer = (VkBuffer) (uintptr_t) buffer;
+	dst->image = (VkImage) image;
+	dst->buffer = (VkBuffer) buffer;
 	return true;
 }
 void vk_VkMemoryDedicatedAllocateInfo_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkMemoryDedicatedAllocateInfo); }
@@ -40,7 +40,7 @@ bool vk_VkMemoryGetFdInfoKHR_from(zend_object *obj, void *raw, vulkan_scratch *s
 	dst->sType = VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR;
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "memory", vulkan_ce_VkDeviceMemory, &memory)) return false;
-	dst->memory = (VkDeviceMemory) (uintptr_t) memory;
+	dst->memory = (VkDeviceMemory) memory;
 	return vulkan_u32(obj, "handleType", &dst->handleType);
 }
 void vk_VkMemoryGetFdInfoKHR_to(const void *raw, zval *rv) { (void) raw; object_init_ex(rv, vulkan_ce_VkMemoryGetFdInfoKHR); }

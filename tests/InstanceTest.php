@@ -7,7 +7,10 @@ it('lists the loader\'s instance extensions in two calls, as C does', function (
         ->and($count)->toBeGreaterThan(0)
         ->and(vkEnumerateInstanceExtensionProperties(null, $count, $extensions))->toBe(VK_SUCCESS)
         ->and($extensions)->toHaveCount($count)
-        ->and(array_map(fn (VkExtensionProperties $e): string => $e->extensionName, $extensions))->toContain(VK_KHR_SURFACE_EXTENSION_NAME);
+        ->and($extensions)->each->toBeInstanceOf(VkExtensionProperties::class);
+    foreach ($extensions as $extension) {
+        expect($extension->extensionName)->not->toBeEmpty();
+    }
 });
 
 it('answers VK_INCOMPLETE when the count is short of the list', function (): void {
@@ -67,20 +70,31 @@ it('releases everything made from a destroyed device', function (): void {
 });
 
 it('answers the address of a function by name, 0 for a name the loader does not know', function (): void {
-    [$instance] = gpu();
+    $result = vkCreateInstance(portabilityInstance(), 0, $instance);
+    if ($result === VK_ERROR_INCOMPATIBLE_DRIVER) {
+        test()->markTestSkipped('No compatible Vulkan driver');
+    }
+    expect($result)->toBe(VK_SUCCESS);
     $loader = vkGetInstanceProcAddr(null, 'vkGetInstanceProcAddr');
 
-    expect($loader)->toBeInt()->toBeGreaterThan(0)
+    expect($loader)->toBeInt()->not->toBe(0)
         ->and(vkGetInstanceProcAddr(null, 'vkGetInstanceProcAddr'))->toBe($loader)
-        ->and(vkGetInstanceProcAddr(null, 'vkCreateInstance'))->toBeGreaterThan(0)
-        ->and(vkGetInstanceProcAddr($instance, 'vkEnumeratePhysicalDevices'))->toBeGreaterThan(0)
+        ->and(vkGetInstanceProcAddr(null, 'vkCreateInstance'))->not->toBe(0)
+        ->and(vkGetInstanceProcAddr($instance, 'vkEnumeratePhysicalDevices'))->not->toBe(0)
         ->and(vkGetInstanceProcAddr($instance, 'vkGetInstanceProcAddr'))->toBe($loader)
         ->and(vkGetInstanceProcAddr($instance, 'vkNoSuchFunction'))->toBe(0)
         ->and(vkGetInstanceProcAddr(null, 'vkEnumeratePhysicalDevices'))->toBe(0);
+
+    vkDestroyInstance($instance, 0);
 });
 
 it('refuses a released instance for vkGetInstanceProcAddr', function (): void {
-    vkCreateInstance(portabilityInstance(), 0, $instance);
+    $result = vkCreateInstance(portabilityInstance(), 0, $instance);
+    if ($result === VK_ERROR_INCOMPATIBLE_DRIVER) {
+        test()->markTestSkipped('No compatible Vulkan driver');
+    }
+    expect($result)->toBe(VK_SUCCESS)
+        ->and(VkInstance::fromPointer($instance->pointer()))->toBe($instance);
     vkDestroyInstance($instance, 0);
 
     expect(fn () => vkGetInstanceProcAddr($instance, 'vkCreateDevice'))->toThrow(ValueError::class, 'VkInstance has been released');

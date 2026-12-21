@@ -71,7 +71,7 @@ ZEND_FUNCTION(vkGetImageDrmFormatModifierPropertiesEXT)
 	}
 	memset(&props, 0, sizeof(props));
 	props.sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_PROPERTIES_EXT;
-	result = get_props((VkDevice) (uintptr_t) device_value, (VkImage) (uintptr_t) image_value, &props);
+	result = get_props((VkDevice) (uintptr_t) device_value, (VkImage) image_value, &props);
 	if (result == VK_SUCCESS) vk_VkImageDrmFormatModifierPropertiesEXT_to(&props, &boxed);
 	else ZVAL_NULL(&boxed);
 	vulkan_assign(out, &boxed);
@@ -94,7 +94,7 @@ ZEND_FUNCTION(vkGetImageSubresourceLayout)
 		vulkan_scratch_free(&scratch);
 		RETURN_THROWS();
 	}
-	vkGetImageSubresourceLayout((VkDevice) (uintptr_t) device_value, (VkImage) (uintptr_t) image_value, &native, &layout);
+	vkGetImageSubresourceLayout((VkDevice) (uintptr_t) device_value, (VkImage) image_value, &native, &layout);
 	vulkan_scratch_free(&scratch);
 	vk_VkSubresourceLayout_to(&layout, &boxed);
 	vulkan_assign(out, &boxed);

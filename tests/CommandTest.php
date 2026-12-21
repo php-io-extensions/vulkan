@@ -117,6 +117,35 @@ it('passes the count it is given, so a list may hold more than Vulkan reads', fu
     expect(vkEndCommandBuffer($cmd))->toBe(VK_SUCCESS);
 });
 
+it('submits and frees a batch of primary command buffers', function (): void {
+    [, , $device, $queue, $family] = gpu();
+    $info = new VkCommandPoolCreateInfo();
+    $info->queueFamilyIndex = $family;
+    expect(vkCreateCommandPool($device, $info, 0, $pool))->toBe(VK_SUCCESS);
+
+    $allocate = new VkCommandBufferAllocateInfo();
+    $allocate->commandPool = $pool;
+    $allocate->level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    $allocate->commandBufferCount = 2;
+    expect(vkAllocateCommandBuffers($device, $allocate, $buffers))->toBe(VK_SUCCESS)
+        ->and($buffers)->toHaveCount(2);
+    foreach ($buffers as $buffer) {
+        expect(vkBeginCommandBuffer($buffer, new VkCommandBufferBeginInfo()))->toBe(VK_SUCCESS)
+            ->and(vkEndCommandBuffer($buffer))->toBe(VK_SUCCESS);
+    }
+
+    $submit = new VkSubmitInfo();
+    $submit->commandBufferCount = count($buffers);
+    $submit->pCommandBuffers = $buffers;
+    expect(vkQueueSubmit($queue, 1, [$submit], null))->toBe(VK_SUCCESS)
+        ->and(vkQueueWaitIdle($queue))->toBe(VK_SUCCESS);
+
+    vkFreeCommandBuffers($device, $pool, count($buffers), $buffers);
+    expect($buffers[0]->pointer())->toBe(0)
+        ->and($buffers[1]->pointer())->toBe(0);
+    vkDestroyCommandPool($device, $pool, 0);
+});
+
 it('signals and resets a fence', function (): void {
     [, , $device, $queue] = gpu();
     vkCreateFence($device, new VkFenceCreateInfo(), 0, $fence);

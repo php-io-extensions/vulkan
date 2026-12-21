@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 it('makes a swapchain on an SDL window\'s surface, acquires an image without waiting and presents it', function (): void {
+    gpu();
     SDL_Init(SDL_INIT_VIDEO) || throw new RuntimeException(SDL_GetError());
     $window = SDL_CreateWindow('ext-vulkan swapchain', 160, 120, SDL_WINDOW_VULKAN);
     $extensions = SDL_Vulkan_GetInstanceExtensions();
@@ -45,7 +46,7 @@ it('makes a swapchain on an SDL window\'s surface, acquires an image without wai
     $swapInfo->minImageCount = max(2, $capabilities->minImageCount);
     $swapInfo->imageFormat = $formats[0]->format;
     $swapInfo->imageColorSpace = $formats[0]->colorSpace;
-    $swapInfo->imageExtent = $capabilities->currentExtent->width === 0xFFFFFFFF
+    $swapInfo->imageExtent = $capabilities->currentExtent->width === (PHP_INT_SIZE === 4 ? -1 : 0xFFFFFFFF)
         ? tap(new VkExtent2D(), fn (VkExtent2D $e) => [$e->width, $e->height] = [160, 120])
         : $capabilities->currentExtent;
     $swapInfo->imageArrayLayers = 1;
@@ -83,9 +84,10 @@ it('makes a swapchain on an SDL window\'s surface, acquires an image without wai
     vkDestroySurfaceKHR($instance, $surface, 0);
     vkDestroyInstance($instance, 0);
     SDL_DestroyWindow($window);
-})->skip(! extension_loaded('sdl3') || PHP_OS_FAMILY === 'Darwin', 'needs ext-sdl3 and a Linux display');
+})->skip(! extension_loaded('sdl3') || MAC || (! getenv('DISPLAY') && ! getenv('WAYLAND_DISPLAY')), 'needs ext-sdl3 and a Linux display');
 
 it('presents only changed rects with an id, waits for that present, and sets HDR metadata', function (): void {
+    gpu();
     SDL_Init(SDL_INIT_VIDEO) || throw new RuntimeException(SDL_GetError());
     $window = SDL_CreateWindow('ext-vulkan present', 160, 120, SDL_WINDOW_VULKAN);
     vkCreateInstance(portabilityInstance(SDL_Vulkan_GetInstanceExtensions()), 0, $instance);
@@ -123,7 +125,7 @@ it('presents only changed rects with an id, waits for that present, and sets HDR
     $swapInfo->minImageCount = max(2, $capabilities->minImageCount);
     $swapInfo->imageFormat = $formats[0]->format;
     $swapInfo->imageColorSpace = $formats[0]->colorSpace;
-    $swapInfo->imageExtent = $capabilities->currentExtent->width === 0xFFFFFFFF
+    $swapInfo->imageExtent = $capabilities->currentExtent->width === (PHP_INT_SIZE === 4 ? -1 : 0xFFFFFFFF)
         ? tap(new VkExtent2D(), fn (VkExtent2D $e) => [$e->width, $e->height] = [160, 120])
         : $capabilities->currentExtent;
     $swapInfo->imageArrayLayers = 1;
@@ -180,7 +182,7 @@ it('presents only changed rects with an id, waits for that present, and sets HDR
     vkDestroySurfaceKHR($instance, $surface, 0);
     vkDestroyInstance($instance, 0);
     SDL_DestroyWindow($window);
-})->skip(! extension_loaded('sdl3') || PHP_OS_FAMILY === 'Darwin', 'needs ext-sdl3 and a Linux display');
+})->skip(! extension_loaded('sdl3') || MAC || (! getenv('DISPLAY') && ! getenv('WAYLAND_DISPLAY')), 'needs ext-sdl3 and a Linux display');
 
 it('refuses HDR metadata on a device without its extension', function (): void {
     [, , $device] = gpu();

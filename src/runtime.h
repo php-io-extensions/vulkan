@@ -7,9 +7,11 @@
 
 #include "php.h"
 #include "zend_exceptions.h"
+#include "Zend/zend_multiply.h"
 #include "php_vulkan.h"
 #define VK_ENABLE_BETA_EXTENSIONS
 #include <vulkan/vulkan.h>
+#include "portability_subset.h"
 
 ZEND_BEGIN_MODULE_GLOBALS(vulkan)
 	HashTable classes; /* class entry address => HashTable* (handle value => zend_object*, not refcounted) */
@@ -19,7 +21,6 @@ ZEND_EXTERN_MODULE_GLOBALS(vulkan)
 #define VULKAN_G(v) ZEND_MODULE_GLOBALS_ACCESSOR(vulkan, v)
 
 typedef struct vulkan_handle {
-	void *ptr;
 	uint64_t value;            /* 0 once released; never a live VK_NULL_HANDLE */
 	zend_object *parent;
 	zval keep;                 /* a reference to parent, or UNDEF */
@@ -28,7 +29,7 @@ typedef struct vulkan_handle {
 
 static zend_always_inline vulkan_handle *vulkan_handle_from(zend_object *obj)
 {
-	return (vulkan_handle *) ((char *) obj - XtOffsetOf(vulkan_handle, std));
+	return (vulkan_handle *) ((char *) obj - offsetof(vulkan_handle, std));
 }
 
 typedef struct vulkan_scratch_block {
@@ -43,6 +44,26 @@ typedef struct vulkan_scratch {
 void vulkan_scratch_init(vulkan_scratch *scratch);
 void *vulkan_scratch_alloc(vulkan_scratch *scratch, size_t bytes);
 void vulkan_scratch_free(vulkan_scratch *scratch);
+
+static inline void *vulkan_scratch_array(vulkan_scratch *scratch, size_t count, size_t size)
+{
+	return vulkan_scratch_alloc(scratch, zend_safe_address_guarded(count, size, 0));
+}
+
+/* Dispatchable handles are pointers, even when the other handles occupy eight bytes. */
+static inline const VkCommandBuffer *vulkan_command_buffers(const uint64_t *values, uint32_t count, vulkan_scratch *scratch)
+{
+#if SIZEOF_ZEND_LONG == 4
+	if (!count) return NULL;
+	VkCommandBuffer *buffers = vulkan_scratch_array(scratch, count, sizeof(*buffers));
+	for (uint32_t i = 0; i < count; i++) {
+		buffers[i] = (VkCommandBuffer) (uintptr_t) values[i];
+	}
+	return buffers;
+#else
+	return (const VkCommandBuffer *) values;
+#endif
+}
 
 void vulkan_handle_setup(zend_class_entry *ce);
 void vulkan_struct_setup(zend_class_entry *ce);
@@ -128,6 +149,10 @@ void vulkan_init_nested(zend_object *obj, const char *name, zend_class_entry *ce
 		vulkan_handle *handle; \
 		ZEND_PARSE_PARAMETERS_NONE(); \
 		handle = vulkan_handle_from(Z_OBJ_P(ZEND_THIS)); \
+		if (handle->value > ZEND_ULONG_MAX) { \
+			zend_throw_error(NULL, "%s handle does not fit a PHP integer", #cls); \
+			RETURN_THROWS(); \
+		} \
 		RETURN_LONG((zend_long) handle->value); \
 	} \
 	ZEND_METHOD(cls, fromPointer) \
@@ -136,7 +161,7 @@ void vulkan_init_nested(zend_object *obj, const char *name, zend_class_entry *ce
 		ZEND_PARSE_PARAMETERS_START(1, 1) \
 			Z_PARAM_LONG(address) \
 		ZEND_PARSE_PARAMETERS_END(); \
-		vulkan_box(return_value, (uint64_t) address, zend_get_called_scope(execute_data), NULL); \
+		vulkan_box(return_value, (uint64_t) (zend_ulong) address, zend_get_called_scope(execute_data), NULL); \
 	}
 
 #endif

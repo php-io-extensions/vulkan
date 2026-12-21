@@ -59,7 +59,7 @@ ZEND_FUNCTION(vkCreateXlibSurfaceKHR)
 	}
 	result = create_surface((VkInstance) (uintptr_t) instance_value, &create, (const VkAllocationCallbacks *) (uintptr_t) allocator, &surface);
 	vulkan_scratch_free(&scratch);
-	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) (uintptr_t) surface, vulkan_ce_VkSurfaceKHR, Z_OBJ_P(instance));
+	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) surface, vulkan_ce_VkSurfaceKHR, Z_OBJ_P(instance));
 	else ZVAL_NULL(&boxed);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);

@@ -7,7 +7,7 @@
 passes, pipelines, descriptors, commands, sync, surfaces and swapchains, and the
 Linux dmabuf export GTK needs. Written in C against the Zend API and
 `<vulkan/vulkan.h>`, linked to the system Vulkan loader. PHP 8.4+, NTS and ZTS.
-Version 0.11.1.
+Version 0.12.0.
 
 Functions are global PHP functions under their C names. Enums and flags are PHP
 constants under their C names, values taken from the headers. Each handle is a
@@ -15,16 +15,30 @@ final class. Each struct is a final class whose properties are the C members.
 
 ## Requirements
 
-- The Vulkan loader and headers. Debian and Raspberry Pi OS: `libvulkan-dev`.
+- Source builds require a Vulkan 1.3 or newer loader and headers from 1.4.309 or newer. On Debian Trixie and Raspberry Pi OS, install `libvulkan-dev`.
 - On Linux, the Xlib and Wayland client headers for the X11 and Wayland surfaces: `libx11-dev` and `libwayland-dev`. Headers only; no library is linked.
-  macOS: `brew install vulkan-loader vulkan-headers molten-vk`.
-- A GPU device. Tests skip the CPU device (llvmpipe). On macOS the device
+- On macOS, run `brew install vulkan-loader vulkan-headers molten-vk`.
+- Most device tests require a GPU. On macOS the device
   tests run through MoltenVK once the instance and device enable portability,
   as in [On macOS](#on-macos). The swapchain test and the dmabuf test stay
   Linux-only.
 - The measured Pi is Mesa 26.2 V3DV, Vulkan headers 1.4.309, API 1.3. The Mac
-  headers measured here are 1.4.357.
+  builds also work with Vulkan headers 1.4.370.
+
 ## Install
+
+With the [APT repository](https://github.com/php-io-extensions/apt) or
+[Homebrew tap](https://github.com/php-io-extensions/homebrew-tap) configured,
+choose the package matching your PHP series and thread safety.
+
+| PHP | Debian or Ubuntu | Apple silicon |
+|---|---|---|
+| NTS | `sudo apt install php8.4-vulkan` | `brew install php-io-extensions/tap/php8.4-vulkan` |
+| ZTS | `sudo apt install php8.4-zts-vulkan` | `brew install php-io-extensions/tap/php8.4-zts-vulkan` |
+
+Replace `8.4` with `8.5` or `8.6` as needed. APT installs `libvulkan1`.
+Linux also needs a Vulkan driver for the device. Homebrew installs
+`vulkan-loader` and `molten-vk`.
 
 Through PIE:
 
@@ -103,6 +117,11 @@ layers would reject.
 Handles are `final`, not constructable, not cloneable, not serializable, with
 `pointer(): int` and `static fromPointer(int $pointer): ?static`.
 `fromPointer(0)` is `null`. One PHP object per class and native value.
+
+On 32-bit PHP, Vulkan's non-dispatchable handles still occupy 64 bits.
+Pass the objects directly to Vulkan functions. If the native value exceeds
+32 bits, `pointer()` throws `Error` to prevent a truncated address from escaping.
+Raw addresses use the bit pattern of a PHP integer and can be negative.
 
 Destroying a parent releases every PHP handle whose parent chain reaches it. A
 released handle's `pointer()` is 0 and it goes to Vulkan as `VK_NULL_HANDLE`.
@@ -239,11 +258,20 @@ mapped host-visible memory from `vkMapMemory`, and the call writes them there.
 
 ## Testing
 
+Run `composer install` for Pest 5. The default suite excludes the crash probes.
+Run `vendor/bin/pest tests/Probes` separately on a build configured with
+`--enable-vulkan-probes`.
+
 ```bash
 php84 -d memory_limit=128M vendor/bin/pest   # Homebrew NTS
 zhp   -d memory_limit=128M vendor/bin/pest   # Homebrew ZTS
 php   -d memory_limit=128M vendor/bin/pest   # the Pi
 ```
+
+The mesh shader and multisampled rendering suites can also use a software
+device with Vulkan 1.4 and host image copies. On 32-bit llvmpipe the nine
+draw tests skip because recording the render pass aborts the process.
+Feature and format queries still run.
 
 On the Pi the swapchain test needs `WAYLAND_DISPLAY=wayland-0` and
 `XDG_RUNTIME_DIR=/run/user/$(id -u)`. A window appears. The gate draws a

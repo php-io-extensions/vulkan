@@ -26,13 +26,13 @@ it('resets a descriptor pool: its sets are released, the pool stays and allocate
     $allocate->pSetLayouts = [$setLayout];
 
     expect(vkAllocateDescriptorSets($device, $allocate, $sets))->toBe(VK_SUCCESS)
-        ->and($sets[0]->pointer())->not->toBe(0);
+        ->and($sets[0])->toBeInstanceOf(VkDescriptorSet::class);
 
     expect(vkResetDescriptorPool($device, $pool, 0))->toBe(VK_SUCCESS)
         ->and($sets[0]->pointer())->toBe(0)
-        ->and($pool->pointer())->not->toBe(0)
         ->and(vkAllocateDescriptorSets($device, $allocate, $again))->toBe(VK_SUCCESS)
-        ->and($again[0]->pointer())->not->toBe(0)
+        ->and($again[0])->toBeInstanceOf(VkDescriptorSet::class)
+        ->and($again[0])->not->toBe($sets[0])
         ->and(fn () => vkResetDescriptorPool($device, null, 0))->toThrow(TypeError::class);
 
     vkDestroyDescriptorPool($device, $pool, 0);

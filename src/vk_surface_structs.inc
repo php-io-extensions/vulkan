@@ -70,8 +70,8 @@ bool vk_VkSwapchainCreateInfoKHR_from(zend_object *obj, void *raw, vulkan_scratc
 	if (!vulkan_enter(obj, visited) || !vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "surface", vulkan_ce_VkSurfaceKHR, &surface)) return false;
 	if (!vulkan_handle_prop(obj, "oldSwapchain", vulkan_ce_VkSwapchainKHR, &old_swapchain)) return false;
-	dst->surface = (VkSurfaceKHR) (uintptr_t) surface;
-	dst->oldSwapchain = (VkSwapchainKHR) (uintptr_t) old_swapchain;
+	dst->surface = (VkSurfaceKHR) surface;
+	dst->oldSwapchain = (VkSwapchainKHR) old_swapchain;
 	return vulkan_u32(obj, "flags", &dst->flags)
 		&& vulkan_u32(obj, "minImageCount", &dst->minImageCount)
 		&& vulkan_u32(obj, "imageFormat", &dst->imageFormat)

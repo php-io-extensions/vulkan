@@ -209,7 +209,7 @@ static bool vulkan_struct_list(zend_object *obj, const char *name, zend_class_en
 		return true;
 	}
 
-	stored = vulkan_scratch_alloc(scratch, size * n);
+	stored = vulkan_scratch_array(scratch, n, size);
 	i = 0;
 	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(zv), item) {
 		if (i == n) {
@@ -529,8 +529,9 @@ bool vulkan_pnext(zend_object *obj, const void **out, vulkan_scratch *scratch, H
 		zend_hash_index_update(visited, (zend_ulong) (uintptr_t) next, &marker);
 	}
 
-	*out = vulkan_scratch_alloc(scratch, kind->size);
-	return kind->from(next, *out, scratch, visited);
+	void *storage = vulkan_scratch_alloc(scratch, kind->size);
+	*out = storage;
+	return kind->from(next, storage, scratch, visited);
 }
 
 bool vk_VkApplicationInfo_from(zend_object *obj, void *raw, vulkan_scratch *scratch, HashTable *visited)

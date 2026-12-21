@@ -279,7 +279,7 @@ bool vk_VkFramebufferCreateInfo_from(zend_object *obj, void *raw, vulkan_scratch
 	if (!vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_u32(obj, "flags", &dst->flags)) return false;
 	if (!vulkan_handle_prop(obj, "renderPass", vulkan_ce_VkRenderPass, &handle_tmp)) return false;
-	dst->renderPass = (VkRenderPass) (uintptr_t) handle_tmp;
+	dst->renderPass = (VkRenderPass) handle_tmp;
 	if (!vulkan_u32(obj, "attachmentCount", &dst->attachmentCount)) return false;
 	if (!vulkan_handle_list(obj, "pAttachments", vulkan_ce_VkImageView, &handles, &dst->attachmentCount, scratch)) return false;
 	dst->pAttachments = handles == NULL ? NULL : (VkImageView const *) handles;
@@ -364,7 +364,7 @@ bool vk_VkPipelineShaderStageCreateInfo_from(zend_object *obj, void *raw, vulkan
 	if (!vulkan_u32(obj, "flags", &dst->flags)) return false;
 	if (!vulkan_u32(obj, "stage", &dst->stage)) return false;
 	if (!vulkan_handle_prop(obj, "module", vulkan_ce_VkShaderModule, &handle_tmp)) return false;
-	dst->module = (VkShaderModule) (uintptr_t) handle_tmp;
+	dst->module = (VkShaderModule) handle_tmp;
 	if (!vulkan_cstring(obj, "pName", &dst->pName)) return false;
 	return true;
 }
@@ -679,12 +679,12 @@ bool vk_VkGraphicsPipelineCreateInfo_from(zend_object *obj, void *raw, vulkan_sc
 	if (!vulkan_struct_ptr(obj, "pColorBlendState", vulkan_ce_VkPipelineColorBlendStateCreateInfo, sizeof(VkPipelineColorBlendStateCreateInfo), vk_VkPipelineColorBlendStateCreateInfo_from, (void **) &dst->pColorBlendState, scratch, visited)) return false;
 	if (!vulkan_struct_ptr(obj, "pDynamicState", vulkan_ce_VkPipelineDynamicStateCreateInfo, sizeof(VkPipelineDynamicStateCreateInfo), vk_VkPipelineDynamicStateCreateInfo_from, (void **) &dst->pDynamicState, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "layout", vulkan_ce_VkPipelineLayout, &handle_tmp)) return false;
-	dst->layout = (VkPipelineLayout) (uintptr_t) handle_tmp;
+	dst->layout = (VkPipelineLayout) handle_tmp;
 	if (!vulkan_handle_prop(obj, "renderPass", vulkan_ce_VkRenderPass, &handle_tmp)) return false;
-	dst->renderPass = (VkRenderPass) (uintptr_t) handle_tmp;
+	dst->renderPass = (VkRenderPass) handle_tmp;
 	if (!vulkan_u32(obj, "subpass", &dst->subpass)) return false;
 	if (!vulkan_handle_prop(obj, "basePipelineHandle", vulkan_ce_VkPipeline, &handle_tmp)) return false;
-	dst->basePipelineHandle = (VkPipeline) (uintptr_t) handle_tmp;
+	dst->basePipelineHandle = (VkPipeline) handle_tmp;
 	if (!vulkan_i32(obj, "basePipelineIndex", &dst->basePipelineIndex)) return false;
 	return true;
 }
@@ -706,9 +706,9 @@ bool vk_VkComputePipelineCreateInfo_from(zend_object *obj, void *raw, vulkan_scr
 	if (!vulkan_u32(obj, "flags", &dst->flags)) return false;
 	if (!vulkan_nested(obj, "stage", vulkan_ce_VkPipelineShaderStageCreateInfo, vk_VkPipelineShaderStageCreateInfo_from, &dst->stage, scratch)) return false;
 	if (!vulkan_handle_prop(obj, "layout", vulkan_ce_VkPipelineLayout, &handle_tmp)) return false;
-	dst->layout = (VkPipelineLayout) (uintptr_t) handle_tmp;
+	dst->layout = (VkPipelineLayout) handle_tmp;
 	if (!vulkan_handle_prop(obj, "basePipelineHandle", vulkan_ce_VkPipeline, &handle_tmp)) return false;
-	dst->basePipelineHandle = (VkPipeline) (uintptr_t) handle_tmp;
+	dst->basePipelineHandle = (VkPipeline) handle_tmp;
 	if (!vulkan_i32(obj, "basePipelineIndex", &dst->basePipelineIndex)) return false;
 	return true;
 }
@@ -809,7 +809,7 @@ bool vk_VkDescriptorSetAllocateInfo_from(zend_object *obj, void *raw, vulkan_scr
 	if (!vulkan_enter(obj, visited)) return false;
 	if (!vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "descriptorPool", vulkan_ce_VkDescriptorPool, &handle_tmp)) return false;
-	dst->descriptorPool = (VkDescriptorPool) (uintptr_t) handle_tmp;
+	dst->descriptorPool = (VkDescriptorPool) handle_tmp;
 	if (!vulkan_u32(obj, "descriptorSetCount", &dst->descriptorSetCount)) return false;
 	if (!vulkan_handle_list(obj, "pSetLayouts", vulkan_ce_VkDescriptorSetLayout, &handles, &dst->descriptorSetCount, scratch)) return false;
 	dst->pSetLayouts = handles == NULL ? NULL : (VkDescriptorSetLayout const *) handles;
@@ -829,9 +829,9 @@ bool vk_VkDescriptorImageInfo_from(zend_object *obj, void *raw, vulkan_scratch *
 	memset(dst, 0, sizeof(*dst));
 	if (!vulkan_enter(obj, visited)) return false;
 	if (!vulkan_handle_prop(obj, "sampler", vulkan_ce_VkSampler, &handle_tmp)) return false;
-	dst->sampler = (VkSampler) (uintptr_t) handle_tmp;
+	dst->sampler = (VkSampler) handle_tmp;
 	if (!vulkan_handle_prop(obj, "imageView", vulkan_ce_VkImageView, &handle_tmp)) return false;
-	dst->imageView = (VkImageView) (uintptr_t) handle_tmp;
+	dst->imageView = (VkImageView) handle_tmp;
 	if (!vulkan_u32(obj, "imageLayout", &dst->imageLayout)) return false;
 	return true;
 }
@@ -850,7 +850,7 @@ bool vk_VkDescriptorBufferInfo_from(zend_object *obj, void *raw, vulkan_scratch 
 	memset(dst, 0, sizeof(*dst));
 	if (!vulkan_enter(obj, visited)) return false;
 	if (!vulkan_handle_prop(obj, "buffer", vulkan_ce_VkBuffer, &handle_tmp)) return false;
-	dst->buffer = (VkBuffer) (uintptr_t) handle_tmp;
+	dst->buffer = (VkBuffer) handle_tmp;
 	if (!vulkan_u64(obj, "offset", &dst->offset)) return false;
 	if (!vulkan_u64(obj, "range", &dst->range)) return false;
 	return true;
@@ -871,7 +871,7 @@ bool vk_VkWriteDescriptorSet_from(zend_object *obj, void *raw, vulkan_scratch *s
 	if (!vulkan_enter(obj, visited)) return false;
 	if (!vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "dstSet", vulkan_ce_VkDescriptorSet, &handle_tmp)) return false;
-	dst->dstSet = (VkDescriptorSet) (uintptr_t) handle_tmp;
+	dst->dstSet = (VkDescriptorSet) handle_tmp;
 	if (!vulkan_u32(obj, "dstBinding", &dst->dstBinding)) return false;
 	if (!vulkan_u32(obj, "dstArrayElement", &dst->dstArrayElement)) return false;
 	if (!vulkan_u32(obj, "descriptorType", &dst->descriptorType)) return false;
@@ -964,11 +964,11 @@ bool vk_VkCopyDescriptorSet_from(zend_object *obj, void *raw, vulkan_scratch *sc
 	if (!vulkan_enter(obj, visited)) return false;
 	if (!vulkan_pnext(obj, &dst->pNext, scratch, visited)) return false;
 	if (!vulkan_handle_prop(obj, "srcSet", vulkan_ce_VkDescriptorSet, &handle_tmp)) return false;
-	dst->srcSet = (VkDescriptorSet) (uintptr_t) handle_tmp;
+	dst->srcSet = (VkDescriptorSet) handle_tmp;
 	if (!vulkan_u32(obj, "srcBinding", &dst->srcBinding)) return false;
 	if (!vulkan_u32(obj, "srcArrayElement", &dst->srcArrayElement)) return false;
 	if (!vulkan_handle_prop(obj, "dstSet", vulkan_ce_VkDescriptorSet, &handle_tmp)) return false;
-	dst->dstSet = (VkDescriptorSet) (uintptr_t) handle_tmp;
+	dst->dstSet = (VkDescriptorSet) handle_tmp;
 	if (!vulkan_u32(obj, "dstBinding", &dst->dstBinding)) return false;
 	if (!vulkan_u32(obj, "dstArrayElement", &dst->dstArrayElement)) return false;
 	if (!vulkan_u32(obj, "descriptorCount", &dst->descriptorCount)) return false;

@@ -25,9 +25,12 @@ static void vulkan_forget(vulkan_handle *handle)
 	}
 
 	table = vulkan_class_table(handle->std.ce);
+#if SIZEOF_ZEND_LONG == 4
+	zend_hash_str_del(table, (const char *) &handle->value, sizeof(handle->value));
+#else
 	zend_hash_index_del(table, (zend_ulong) handle->value);
+#endif
 	handle->value = 0;
-	handle->ptr = NULL;
 }
 
 static void vulkan_release(zend_object *obj)
@@ -49,7 +52,6 @@ static zend_object *vulkan_create_object(zend_class_entry *ce)
 	zend_object_std_init(&intern->std, ce);
 	object_properties_init(&intern->std, ce);
 	intern->std.handlers = &vulkan_handle_handlers;
-	intern->ptr = NULL;
 	intern->value = 0;
 	intern->parent = NULL;
 	ZVAL_UNDEF(&intern->keep);
@@ -75,7 +77,7 @@ void vulkan_handle_setup(zend_class_entry *ce)
 
 	if (!handlers_ready) {
 		memcpy(&vulkan_handle_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-		vulkan_handle_handlers.offset = XtOffsetOf(vulkan_handle, std);
+		vulkan_handle_handlers.offset = offsetof(vulkan_handle, std);
 		vulkan_handle_handlers.free_obj = vulkan_free_object;
 		vulkan_handle_handlers.clone_obj = NULL;
 		handlers_ready = true;
@@ -112,7 +114,11 @@ void vulkan_box(zval *rv, uint64_t value, zend_class_entry *ce, zend_object *par
 	}
 
 	table = vulkan_class_table(ce);
+#if SIZEOF_ZEND_LONG == 4
+	existing = zend_hash_str_find_ptr(table, (const char *) &value, sizeof(value));
+#else
 	existing = zend_hash_index_find_ptr(table, (zend_ulong) value);
+#endif
 	if (existing != NULL) {
 		ZVAL_OBJ_COPY(rv, existing);
 		return;
@@ -121,12 +127,15 @@ void vulkan_box(zval *rv, uint64_t value, zend_class_entry *ce, zend_object *par
 	object_init_ex(rv, ce);
 	handle = vulkan_handle_from(Z_OBJ_P(rv));
 	handle->value = value;
-	handle->ptr = (void *) (uintptr_t) value;
 	handle->parent = parent;
 	if (parent != NULL) {
 		ZVAL_OBJ_COPY(&handle->keep, parent);
 	}
+#if SIZEOF_ZEND_LONG == 4
+	zend_hash_str_update_ptr(table, (const char *) &value, sizeof(value), Z_OBJ_P(rv));
+#else
 	zend_hash_index_update_ptr(table, (zend_ulong) value, Z_OBJ_P(rv));
+#endif
 }
 
 #ifdef VULKAN_PROBES
@@ -565,7 +574,7 @@ static bool vulkan_scalar_items(zend_object *obj, const char *name, void **out, 
 	if (*taken == 0) {
 		return true;
 	}
-	stored = vulkan_scratch_alloc(scratch, size * *taken);
+	stored = vulkan_scratch_array(scratch, *taken, size);
 	for (i = 0; i < *taken; i++) {
 		if (!convert(&items[i], stored + (size_t) i * size)) {
 			zend_type_error("%s::$%s must be a list of %s", ZSTR_VAL(obj->ce->name), name, what);
@@ -646,7 +655,7 @@ bool vulkan_string_list(zend_object *obj, const char *name, const char *const **
 		return true;
 	}
 
-	stored = vulkan_scratch_alloc(scratch, sizeof(const char *) * taken);
+	stored = vulkan_scratch_array(scratch, taken, sizeof(const char *));
 	for (i = 0; i < taken; i++) {
 		char *copy;
 		if (Z_TYPE(items[i]) != IS_STRING) {
@@ -696,7 +705,7 @@ bool vulkan_handle_list(zend_object *obj, const char *name, zend_class_entry *ce
 		return true;
 	}
 
-	stored = vulkan_scratch_alloc(scratch, sizeof(uint64_t) * taken);
+	stored = vulkan_scratch_array(scratch, taken, sizeof(uint64_t));
 	for (i = 0; i < taken; i++) {
 		if (Z_TYPE(items[i]) != IS_OBJECT || !instanceof_function(Z_OBJCE(items[i]), ce)) {
 			zend_type_error("%s::$%s must be a list of %s", ZSTR_VAL(obj->ce->name), name, ZSTR_VAL(ce->name));
@@ -829,7 +838,7 @@ bool vulkan_arg_structs(zval *list, zend_long count, uint32_t count_arg, uint32_
 		return true;
 	}
 
-	stored = vulkan_scratch_alloc(scratch, size * n);
+	stored = vulkan_scratch_array(scratch, n, size);
 	zend_hash_init(&visited, 4, NULL, NULL, 0);
 	for (i = 0; i < n; i++) {
 		zend_hash_clean(&visited);
@@ -865,7 +874,7 @@ bool vulkan_arg_handles(zval *list, zend_long count, uint32_t count_arg, uint32_
 		return true;
 	}
 
-	stored = vulkan_scratch_alloc(scratch, sizeof(uint64_t) * n);
+	stored = vulkan_scratch_array(scratch, n, sizeof(uint64_t));
 	for (i = 0; i < n; i++) {
 		if (!vulkan_handle_value(&items[i], ce, list_arg, &stored[i])) {
 			efree(items);
@@ -891,7 +900,7 @@ static bool vulkan_arg_ints(zval *list, zend_long count, uint32_t count_arg, uin
 	if (n == 0) {
 		return true;
 	}
-	stored = vulkan_scratch_alloc(scratch, size * n);
+	stored = vulkan_scratch_array(scratch, n, size);
 	for (i = 0; i < n; i++) {
 		if (!convert(&items[i], stored + (size_t) i * size)) {
 			zend_argument_type_error(list_arg, "must be a list of int");

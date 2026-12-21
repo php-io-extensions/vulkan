@@ -36,7 +36,7 @@ bool vk_VkMappedMemoryRange_from(zend_object *obj, void *raw, vulkan_scratch *sc
 	if (!vulkan_handle_prop(obj, "memory", vulkan_ce_VkDeviceMemory, &memory)) {
 		return false;
 	}
-	dst->memory = (VkDeviceMemory) (uintptr_t) memory;
+	dst->memory = (VkDeviceMemory) memory;
 	return vulkan_u64(obj, "offset", &dst->offset) && vulkan_u64(obj, "size", &dst->size);
 }
 
@@ -194,7 +194,7 @@ bool vk_VkImageViewCreateInfo_from(zend_object *obj, void *raw, vulkan_scratch *
 	if (!vulkan_handle_prop(obj, "image", vulkan_ce_VkImage, &image)) {
 		return false;
 	}
-	dst->image = (VkImage) (uintptr_t) image;
+	dst->image = (VkImage) image;
 	return vulkan_u32(obj, "flags", &dst->flags)
 		&& vulkan_u32(obj, "viewType", &dst->viewType)
 		&& vulkan_u32(obj, "format", &dst->format)

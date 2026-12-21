@@ -19,7 +19,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^5.0"
     },
     "config": {
         "allow-plugins": {
@@ -28,22 +28,26 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.11.x-dev"
+            "dev-main": "0.12.x-dev"
         },
         "venusian": {
             "system": {
                 "apt": {
                     "build": [
-                        "libvulkan-dev"
+                        "libvulkan-dev",
+                        "libx11-dev",
+                        "libwayland-dev"
                     ],
-                    "recommends": [
+                    "test": [
                         "mesa-vulkan-drivers"
                     ]
                 },
                 "brew": {
                     "build": [
+                        "vulkan-headers"
+                    ],
+                    "runtime": [
                         "vulkan-loader",
-                        "vulkan-headers",
                         "molten-vk"
                     ]
                 }

@@ -12,6 +12,11 @@ it('exports a linear RGBA8 image\'s memory as a dmabuf fd with its layout', func
     $deviceInfo->queueCreateInfoCount = 1;
     $deviceInfo->pQueueCreateInfos = [$queueInfo];
     $deviceInfo->ppEnabledExtensionNames = [VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME, VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME, VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_EXTENSION_NAME];
+    vkEnumerateDeviceExtensionProperties($physical, null, $count, null);
+    vkEnumerateDeviceExtensionProperties($physical, null, $count, $available);
+    if (array_diff($deviceInfo->ppEnabledExtensionNames, array_column($available, 'extensionName'))) {
+        test()->markTestSkipped('The device lacks DMA-BUF export support');
+    }
     $deviceInfo->enabledExtensionCount = count($deviceInfo->ppEnabledExtensionNames);
     vkCreateDevice($physical, portabilityDevice($physical, $deviceInfo), 0, $device) === VK_SUCCESS || throw new RuntimeException('vkCreateDevice with dmabuf extensions');
 

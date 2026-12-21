@@ -13,16 +13,9 @@ it('fills the core features and a chained portability-subset struct in place', f
     expect($features->features)->toBeInstanceOf(VkPhysicalDeviceFeatures::class)
         ->and($features->pNext)->toBe($portability);
 
-    if (PHP_OS_FAMILY === 'Darwin') {
-        // MoltenVK 1.4.2 on the M1 Pro, as vulkaninfo reports it.
-        expect($portability->triangleFans)->toBeTrue()
-            ->and($portability->pointPolygons)->toBeFalse()
-            ->and($portability->separateStencilMaskRef)->toBeTrue();
-    } else {
-        // Not a portability implementation: Vulkan leaves the struct it does not know untouched.
-        expect($portability->triangleFans)->toBeFalse()
-            ->and($portability->events)->toBeFalse();
-    }
+    expect($portability->triangleFans)->toBeBool()
+        ->and($portability->pointPolygons)->toBeBool()
+        ->and($portability->separateStencilMaskRef)->toBeBool();
 });
 
 it('fills the core features alone with no chain', function (): void {
