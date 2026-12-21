@@ -89,3 +89,5 @@ Created the bundle for 0.10.0. The extension binds Vulkan 1:1 against the system
 ## 2026-12-21
 
 0.12.0 adds full-width handle identity on armhf, pointer-width command buffer lists, PHP 8.6 support, and portability declarations for newer Vulkan headers. Pest 5 runs the default suite separately from the crash probes. Version tags request APT packages and Homebrew bottles for PHP 8.4 through 8.6.
+
+The macOS CI and Homebrew test jobs select Lavapipe after building the module. Run 50720526982 loaded the module successfully but exited with signal 11 during Pest on all macOS runners.

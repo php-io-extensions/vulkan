@@ -33,6 +33,8 @@ Pi: the Mac tree is authoritative. Copy with `fnk` (`COPYFILE_DISABLE=1 tar --no
 
 # Test
 
+On hosted macOS runners, both CI and the tap select Mesa Lavapipe through `scripts/ci-lavapipe.sh`. The script checks the driver with `vulkaninfo --summary` and sets `VK_DRIVER_FILES` for later steps. Hardware tests still run on a local Mac using MoltenVK. Mesa and vulkan-tools are test dependencies only.
+
 Pest 5, `composer install`, then `php -d memory_limit=128M vendor/bin/pest`.
 
 Run crash probes separately with `vendor/bin/pest tests/Probes` on a probe build. Tag workflows dispatch APT and Homebrew builds. On Noble the packaging build uses the pinned 1.4.309 headers with the distribution loader. On macOS the formula declares MoltenVK as a runtime dependency because the loader discovers it dynamically.
