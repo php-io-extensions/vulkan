@@ -7,7 +7,7 @@
 passes, pipelines, descriptors, commands, sync, surfaces and swapchains, and the
 Linux dmabuf export GTK needs. Written in C against the Zend API and
 `<vulkan/vulkan.h>`, linked to the system Vulkan loader. PHP 8.4+, NTS and ZTS.
-Version 0.12.0.
+Version 0.12.1.
 
 Functions are global PHP functions under their C names. Enums and flags are PHP
 constants under their C names, values taken from the headers. Each handle is a
@@ -37,7 +37,7 @@ choose the package matching your PHP series and thread safety.
 | ZTS | `sudo apt install php8.4-zts-vulkan` | `brew install php-io-extensions/tap/php8.4-zts-vulkan` |
 
 Replace `8.4` with `8.5` or `8.6` as needed. APT installs `libvulkan1`.
-Linux also needs a Vulkan driver for the device. Homebrew installs
+Linux also needs a Vulkan implementation for the device. Homebrew installs
 `vulkan-loader` and `molten-vk`.
 
 Through PIE:

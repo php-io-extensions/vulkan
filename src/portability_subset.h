@@ -3,7 +3,7 @@
  * Copyright 2015-2026 The Khronos Group Inc.
  * SPDX-License-Identifier: MIT
  *
- * New headers omit this retired extension. Keep the ABI for drivers that
+ * New headers omit this retired extension. Keep the ABI for implementations that
  * still advertise it, including MoltenVK. The loader remains external.
  */
 #ifndef VK_KHR_portability_subset

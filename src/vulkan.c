@@ -8,6 +8,67 @@
 #include "ext/standard/info.h"
 #include "../stubs/vk_constants_arginfo.h"
 
+#include <dlfcn.h>
+#include <stdlib.h>
+
+vulkan_exports vulkan_dispatch;
+static void *loader;
+
+static void vulkan_open_loader(void)
+{
+    const char *path = getenv("VULKAN_LOADER_PATH");
+#ifdef __APPLE__
+    if (!path || !*path) path = "libvulkan.1.dylib";
+#else
+    if (!path || !*path) path = "libvulkan.so.1";
+#endif
+    loader = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    if (!loader) return;
+
+#define VK_LOAD(name) if (!(vulkan_dispatch.name = (PFN_##name)dlsym(loader, #name))) goto missing;
+    VULKAN_EXPORTS(VK_LOAD)
+#undef VK_LOAD
+    return;
+missing:
+    vulkan_dispatch = (vulkan_exports){0};
+    dlclose(loader);
+    loader = NULL;
+}
+
+/* The same null entry point check protects optional Vulkan commands. */
+static void ZEND_FASTCALL vulkan_unavailable(INTERNAL_FUNCTION_PARAMETERS)
+{
+    (void) return_value;
+    vulkan_proc(NULL, get_active_function_name());
+}
+
+/* Install refusal handlers at module startup. A binding never calls a null function pointer. */
+void vulkan_register_calls(const zend_function_entry *entries)
+{
+    if (loader) {
+        zend_register_functions(NULL, entries, NULL, MODULE_PERSISTENT);
+        return;
+    }
+    size_t n = 0;
+    while (entries[n].fname) ++n;
+    zend_function_entry *copy = pemalloc((n+1)*sizeof(*copy), 1);
+    memcpy(copy, entries, (n+1)*sizeof(*copy));
+    for (size_t i = 0; i < n; ++i) {
+        copy[i].handler = vulkan_unavailable;
+    }
+    zend_register_functions(NULL, copy, NULL, MODULE_PERSISTENT);
+    pefree(copy, 1);
+}
+
+PHP_MSHUTDOWN_FUNCTION(vulkan)
+{
+    if (loader) {
+        dlclose(loader);
+        loader = NULL;
+    }
+    return SUCCESS;
+}
+
 ZEND_DECLARE_MODULE_GLOBALS(vulkan)
 
 static void vulkan_destroy_class_table(zval *zv)
@@ -49,6 +110,7 @@ void vulkan_register_wayland(int module_number);
 
 PHP_MINIT_FUNCTION(vulkan)
 {
+	vulkan_open_loader();
 	register_vk_constants_symbols(module_number);
 #ifdef VULKAN_PROBES
 	REGISTER_BOOL_CONSTANT("VULKAN_PROBES", true, CONST_PERSISTENT);
@@ -93,7 +155,7 @@ zend_module_entry vulkan_module_entry = {
 	"vulkan",
 	NULL,
 	PHP_MINIT(vulkan),
-	NULL,
+	PHP_MSHUTDOWN(vulkan),
 	PHP_RINIT(vulkan),
 	NULL,
 	PHP_MINFO(vulkan),

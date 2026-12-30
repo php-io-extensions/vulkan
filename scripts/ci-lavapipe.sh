@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hosted macOS runners have no reliable Metal device. Select Mesa only for
-# the test job, leaving MoltenVK as the installed bottle's runtime driver.
+# the test job, leaving MoltenVK as the installed bottle's runtime implementation.
 set -euo pipefail
 
 for formula in mesa vulkan-tools; do
@@ -8,7 +8,7 @@ for formula in mesa vulkan-tools; do
 done
 manifests=("$(brew --prefix mesa)"/share/vulkan/icd.d/lvp_icd*.json)
 if [[ ${#manifests[@]} != 1 || ! -f "${manifests[0]}" ]]; then
-    echo "Expected one Lavapipe driver manifest in the Mesa keg" >&2
+    echo "Expected one Lavapipe ICD manifest in the Mesa keg" >&2
     exit 1
 fi
 

@@ -5,7 +5,7 @@
 void vulkan_register_external(int module_number)
 {
 	(void) module_number;
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 	vulkan_ce_VkExternalMemoryImageCreateInfo = register_class_VkExternalMemoryImageCreateInfo();
 	vulkan_struct_setup(vulkan_ce_VkExternalMemoryImageCreateInfo);
 	vulkan_ce_VkExportMemoryAllocateInfo = register_class_VkExportMemoryAllocateInfo();
@@ -37,7 +37,7 @@ ZEND_FUNCTION(vkGetMemoryFdKHR)
 
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(info) Z_PARAM_ZVAL(out) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
-	get_fd = (PFN_vkGetMemoryFdKHR) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkGetMemoryFdKHR");
+	get_fd = (PFN_vkGetMemoryFdKHR) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkGetMemoryFdKHR");
 	if (!vulkan_proc((void (*)(void)) get_fd, "vkGetMemoryFdKHR")) {
 		RETURN_THROWS();
 	}
@@ -65,7 +65,7 @@ ZEND_FUNCTION(vkGetImageDrmFormatModifierPropertiesEXT)
 
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(image) Z_PARAM_ZVAL(out) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || !vulkan_handle_value(image, vulkan_ce_VkImage, 2, &image_value)) RETURN_THROWS();
-	get_props = (PFN_vkGetImageDrmFormatModifierPropertiesEXT) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkGetImageDrmFormatModifierPropertiesEXT");
+	get_props = (PFN_vkGetImageDrmFormatModifierPropertiesEXT) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkGetImageDrmFormatModifierPropertiesEXT");
 	if (!vulkan_proc((void (*)(void)) get_props, "vkGetImageDrmFormatModifierPropertiesEXT")) {
 		RETURN_THROWS();
 	}
@@ -94,7 +94,7 @@ ZEND_FUNCTION(vkGetImageSubresourceLayout)
 		vulkan_scratch_free(&scratch);
 		RETURN_THROWS();
 	}
-	vkGetImageSubresourceLayout((VkDevice) (uintptr_t) device_value, (VkImage) image_value, &native, &layout);
+	vulkan_dispatch.vkGetImageSubresourceLayout((VkDevice) (uintptr_t) device_value, (VkImage) image_value, &native, &layout);
 	vulkan_scratch_free(&scratch);
 	vk_VkSubresourceLayout_to(&layout, &boxed);
 	vulkan_assign(out, &boxed);

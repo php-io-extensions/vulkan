@@ -65,5 +65,5 @@ it('exposes every class, method, function and constant the stubs declare', funct
 });
 
 it('reports its version', function (): void {
-    expect(phpversion('vulkan'))->toBe('0.12.0');
+    expect(phpversion('vulkan'))->toBe('0.12.1');
 });

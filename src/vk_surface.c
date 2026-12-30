@@ -38,7 +38,7 @@ ZEND_METHOD(VkHdrMetadataEXT, __construct)
 void vulkan_register_surface(int module_number)
 {
 	(void) module_number;
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 	vulkan_ce_VkSurfaceKHR = register_class_VkSurfaceKHR();
 	vulkan_handle_setup(vulkan_ce_VkSurfaceKHR);
 	vulkan_ce_VkSwapchainKHR = register_class_VkSwapchainKHR();
@@ -81,7 +81,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceSurfaceSupportKHR)
 		Z_PARAM_OBJECT(physical) Z_PARAM_LONG(family) Z_PARAM_OBJECT(surface) Z_PARAM_ZVAL(out)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(physical, vulkan_ce_VkPhysicalDevice, 1, &physical_value) || !vulkan_handle_value(surface, vulkan_ce_VkSurfaceKHR, 3, &surface_value)) RETURN_THROWS();
-	result = vkGetPhysicalDeviceSurfaceSupportKHR((VkPhysicalDevice) (uintptr_t) physical_value, (uint32_t) family, (VkSurfaceKHR) surface_value, &supported);
+	result = vulkan_dispatch.vkGetPhysicalDeviceSurfaceSupportKHR((VkPhysicalDevice) (uintptr_t) physical_value, (uint32_t) family, (VkSurfaceKHR) surface_value, &supported);
 	ZVAL_BOOL(&boxed, supported == VK_TRUE);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);
@@ -96,7 +96,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceSurfaceCapabilitiesKHR)
 	zval boxed;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(physical) Z_PARAM_OBJECT(surface) Z_PARAM_ZVAL(out) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(physical, vulkan_ce_VkPhysicalDevice, 1, &physical_value) || !vulkan_handle_value(surface, vulkan_ce_VkSurfaceKHR, 2, &surface_value)) RETURN_THROWS();
-	result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &caps);
+	result = vulkan_dispatch.vkGetPhysicalDeviceSurfaceCapabilitiesKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &caps);
 	if (result == VK_SUCCESS) vk_VkSurfaceCapabilitiesKHR_to(&caps, &boxed);
 	else ZVAL_NULL(&boxed);
 	vulkan_assign(out, &boxed);
@@ -118,7 +118,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceSurfaceFormatsKHR)
 	if (!vulkan_handle_value(physical, vulkan_ce_VkPhysicalDevice, 1, &physical_value) || !vulkan_handle_value(surface, vulkan_ce_VkSurfaceKHR, 2, &surface_value)) RETURN_THROWS();
 	want = vulkan_enum_in(count, out, &n);
 	if (want) items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
-	result = vkGetPhysicalDeviceSurfaceFormatsKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &n, items);
+	result = vulkan_dispatch.vkGetPhysicalDeviceSurfaceFormatsKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		if (result < 0) n = 0;
@@ -146,7 +146,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceSurfacePresentModesKHR)
 	if (!vulkan_handle_value(physical, vulkan_ce_VkPhysicalDevice, 1, &physical_value) || !vulkan_handle_value(surface, vulkan_ce_VkSurfaceKHR, 2, &surface_value)) RETURN_THROWS();
 	want = vulkan_enum_in(count, out, &n);
 	if (want) items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
-	result = vkGetPhysicalDeviceSurfacePresentModesKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &n, items);
+	result = vulkan_dispatch.vkGetPhysicalDeviceSurfacePresentModesKHR((VkPhysicalDevice) (uintptr_t) physical_value, (VkSurfaceKHR) surface_value, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		if (result < 0) n = 0;
@@ -175,7 +175,7 @@ ZEND_FUNCTION(vkCreateSwapchainKHR)
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_struct(info, vulkan_ce_VkSwapchainCreateInfoKHR, vk_VkSwapchainCreateInfoKHR_from, &create, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	result = vkCreateSwapchainKHR((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &swapchain);
+	result = vulkan_dispatch.vkCreateSwapchainKHR((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &swapchain);
 	vulkan_scratch_free(&scratch);
 	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) swapchain, vulkan_ce_VkSwapchainKHR, Z_OBJ_P(device));
 	else ZVAL_NULL(&boxed);
@@ -190,7 +190,7 @@ ZEND_FUNCTION(vkDestroySwapchainKHR)
 	uint64_t device_value, swapchain_value = 0;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT_OR_NULL(swapchain) Z_PARAM_LONG(allocator) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || (swapchain && !vulkan_handle_value(swapchain, vulkan_ce_VkSwapchainKHR, 2, &swapchain_value))) RETURN_THROWS();
-	vkDestroySwapchainKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroySwapchainKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, ALLOCATOR(allocator));
 	if (swapchain) vulkan_release_tree(Z_OBJ_P(swapchain));
 }
 
@@ -207,7 +207,7 @@ ZEND_FUNCTION(vkGetSwapchainImagesKHR)
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || !vulkan_handle_value(swapchain, vulkan_ce_VkSwapchainKHR, 2, &swapchain_value)) RETURN_THROWS();
 	want = vulkan_enum_in(count, out, &n);
 	if (want) items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
-	result = vkGetSwapchainImagesKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, &n, items);
+	result = vulkan_dispatch.vkGetSwapchainImagesKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		if (result < 0) n = 0;
@@ -236,7 +236,7 @@ ZEND_FUNCTION(vkAcquireNextImageKHR)
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || !vulkan_handle_value(swapchain, vulkan_ce_VkSwapchainKHR, 2, &swapchain_value)) RETURN_THROWS();
 	if (semaphore && !vulkan_handle_value(semaphore, vulkan_ce_VkSemaphore, 4, &semaphore_value)) RETURN_THROWS();
 	if (fence && !vulkan_handle_value(fence, vulkan_ce_VkFence, 5, &fence_value)) RETURN_THROWS();
-	result = vkAcquireNextImageKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, (uint64_t) timeout, (VkSemaphore) semaphore_value, (VkFence) fence_value, &index);
+	result = vulkan_dispatch.vkAcquireNextImageKHR((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, (uint64_t) timeout, (VkSemaphore) semaphore_value, (VkFence) fence_value, &index);
 	ZVAL_LONG(&boxed, (zend_long) index);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);
@@ -253,7 +253,7 @@ ZEND_FUNCTION(vkQueuePresentKHR)
 	if (!vulkan_handle_value(queue, vulkan_ce_VkQueue, 1, &queue_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_struct(info, vulkan_ce_VkPresentInfoKHR, vk_VkPresentInfoKHR_from, &present, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	result = vkQueuePresentKHR((VkQueue) (uintptr_t) queue_value, &present);
+	result = vulkan_dispatch.vkQueuePresentKHR((VkQueue) (uintptr_t) queue_value, &present);
 	vulkan_scratch_free(&scratch);
 	RETURN_LONG((zend_long) result);
 }
@@ -265,7 +265,7 @@ ZEND_FUNCTION(vkDestroySurfaceKHR)
 	uint64_t instance_value, surface_value = 0;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(instance) Z_PARAM_OBJECT_OR_NULL(surface) Z_PARAM_LONG(allocator) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(instance, vulkan_ce_VkInstance, 1, &instance_value) || (surface && !vulkan_handle_value(surface, vulkan_ce_VkSurfaceKHR, 2, &surface_value))) RETURN_THROWS();
-	vkDestroySurfaceKHR((VkInstance) (uintptr_t) instance_value, (VkSurfaceKHR) surface_value, ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroySurfaceKHR((VkInstance) (uintptr_t) instance_value, (VkSurfaceKHR) surface_value, ALLOCATOR(allocator));
 	if (surface) vulkan_release_tree(Z_OBJ_P(surface));
 }
 ZEND_FUNCTION(vkWaitForPresentKHR)
@@ -277,7 +277,7 @@ ZEND_FUNCTION(vkWaitForPresentKHR)
 
 	ZEND_PARSE_PARAMETERS_START(4, 4) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(swapchain) Z_PARAM_LONG(present_id) Z_PARAM_LONG(timeout) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || !vulkan_handle_value(swapchain, vulkan_ce_VkSwapchainKHR, 2, &swapchain_value)) RETURN_THROWS();
-	wait = (PFN_vkWaitForPresentKHR) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkWaitForPresentKHR");
+	wait = (PFN_vkWaitForPresentKHR) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkWaitForPresentKHR");
 	if (!vulkan_proc((void (*)(void)) wait, "vkWaitForPresentKHR")) RETURN_THROWS();
 	RETURN_LONG((zend_long) wait((VkDevice) (uintptr_t) device_value, (VkSwapchainKHR) swapchain_value, (uint64_t) present_id, (uint64_t) timeout));
 }
@@ -294,7 +294,7 @@ ZEND_FUNCTION(vkSetHdrMetadataEXT)
 
 	ZEND_PARSE_PARAMETERS_START(4, 4) Z_PARAM_OBJECT(device) Z_PARAM_LONG(count) Z_PARAM_ZVAL(swapchains) Z_PARAM_ZVAL(metadata) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
-	set = (PFN_vkSetHdrMetadataEXT) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkSetHdrMetadataEXT");
+	set = (PFN_vkSetHdrMetadataEXT) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkSetHdrMetadataEXT");
 	if (!vulkan_proc((void (*)(void)) set, "vkSetHdrMetadataEXT")) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_handles(swapchains, count, 2, 3, vulkan_ce_VkSwapchainKHR, &chains, &scratch)

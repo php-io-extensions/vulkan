@@ -33,7 +33,7 @@ Pi: the Mac tree is authoritative. Copy with `fnk` (`COPYFILE_DISABLE=1 tar --no
 
 # Test
 
-On hosted macOS runners, both CI and the tap select Mesa Lavapipe through `scripts/ci-lavapipe.sh`. The script checks the driver with `vulkaninfo --summary` and sets `VK_DRIVER_FILES` for later steps. Hardware tests still run on a local Mac using MoltenVK. Mesa and vulkan-tools are test dependencies only.
+On hosted macOS runners, both CI and the tap select Mesa Lavapipe through `scripts/ci-lavapipe.sh`. The script checks the implementation with `vulkaninfo --summary` and sets `VK_DRIVER_FILES` for later steps. Hardware tests still run on a local Mac using MoltenVK. Mesa and vulkan-tools are test dependencies only.
 
 Pest 5, `composer install`, then `php -d memory_limit=128M vendor/bin/pest`.
 

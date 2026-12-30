@@ -53,7 +53,7 @@ void vulkan_register_instance(int module_number)
 {
 	(void) module_number;
 
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 
 	vulkan_ce_VkInstance = register_class_VkInstance();
 	vulkan_handle_setup(vulkan_ce_VkInstance);
@@ -140,7 +140,7 @@ ZEND_FUNCTION(vkCreateInstance)
 		RETURN_THROWS();
 	}
 
-	result = vkCreateInstance(&info, ALLOCATOR(allocator), &instance);
+	result = vulkan_dispatch.vkCreateInstance(&info, ALLOCATOR(allocator), &instance);
 	vulkan_scratch_free(&scratch);
 	if (result == VK_SUCCESS) {
 		vulkan_box(&boxed, (uint64_t) (uintptr_t) instance, vulkan_ce_VkInstance, NULL);
@@ -161,7 +161,7 @@ ZEND_FUNCTION(vkDestroyInstance)
 		Z_PARAM_LONG(allocator)
 	ZEND_PARSE_PARAMETERS_END();
 
-	vkDestroyInstance((VkInstance) (uintptr_t) vulkan_or_null(instance), ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroyInstance((VkInstance) (uintptr_t) vulkan_or_null(instance), ALLOCATOR(allocator));
 	if (instance) {
 		vulkan_release_tree(Z_OBJ_P(instance));
 	}
@@ -188,7 +188,7 @@ ZEND_FUNCTION(vkEnumerateInstanceExtensionProperties)
 	if (want) {
 		items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
 	}
-	result = vkEnumerateInstanceExtensionProperties(layer, &n, items);
+	result = vulkan_dispatch.vkEnumerateInstanceExtensionProperties(layer, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		vulkan_assign_extension_list(out, items, result < 0 ? 0 : n);
@@ -219,7 +219,7 @@ ZEND_FUNCTION(vkEnumeratePhysicalDevices)
 	if (want) {
 		items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
 	}
-	result = vkEnumeratePhysicalDevices((VkInstance) (uintptr_t) value, &n, items);
+	result = vulkan_dispatch.vkEnumeratePhysicalDevices((VkInstance) (uintptr_t) value, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		vulkan_assign_handles(out, items, result < 0 ? 0 : n, sizeof(VkPhysicalDevice), vulkan_ce_VkPhysicalDevice, Z_OBJ_P(instance));
@@ -244,7 +244,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceProperties)
 		RETURN_THROWS();
 	}
 
-	vkGetPhysicalDeviceProperties((VkPhysicalDevice) (uintptr_t) value, &props);
+	vulkan_dispatch.vkGetPhysicalDeviceProperties((VkPhysicalDevice) (uintptr_t) value, &props);
 	vk_VkPhysicalDeviceProperties_to(&props, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -265,7 +265,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceFeatures)
 		RETURN_THROWS();
 	}
 
-	vkGetPhysicalDeviceFeatures((VkPhysicalDevice) (uintptr_t) value, &features);
+	vulkan_dispatch.vkGetPhysicalDeviceFeatures((VkPhysicalDevice) (uintptr_t) value, &features);
 	vk_VkPhysicalDeviceFeatures_to(&features, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -291,7 +291,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceQueueFamilyProperties)
 	if (want) {
 		items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
 	}
-	vkGetPhysicalDeviceQueueFamilyProperties((VkPhysicalDevice) (uintptr_t) value, &n, items);
+	vulkan_dispatch.vkGetPhysicalDeviceQueueFamilyProperties((VkPhysicalDevice) (uintptr_t) value, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		vulkan_assign_families(out, items, n);
@@ -315,7 +315,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceMemoryProperties)
 		RETURN_THROWS();
 	}
 
-	vkGetPhysicalDeviceMemoryProperties((VkPhysicalDevice) (uintptr_t) value, &props);
+	vulkan_dispatch.vkGetPhysicalDeviceMemoryProperties((VkPhysicalDevice) (uintptr_t) value, &props);
 	vk_VkPhysicalDeviceMemoryProperties_to(&props, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -338,7 +338,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceFormatProperties)
 		RETURN_THROWS();
 	}
 
-	vkGetPhysicalDeviceFormatProperties((VkPhysicalDevice) (uintptr_t) value, (VkFormat) format, &props);
+	vulkan_dispatch.vkGetPhysicalDeviceFormatProperties((VkPhysicalDevice) (uintptr_t) value, (VkFormat) format, &props);
 	vk_VkFormatProperties_to(&props, &boxed);
 	vulkan_assign(out, &boxed);
 }
@@ -367,7 +367,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceImageFormatProperties)
 	}
 
 	memset(&props, 0, sizeof(props));
-	result = vkGetPhysicalDeviceImageFormatProperties((VkPhysicalDevice) (uintptr_t) value, (VkFormat) format, (VkImageType) type, (VkImageTiling) tiling, (VkImageUsageFlags) usage, (VkImageCreateFlags) flags, &props);
+	result = vulkan_dispatch.vkGetPhysicalDeviceImageFormatProperties((VkPhysicalDevice) (uintptr_t) value, (VkFormat) format, (VkImageType) type, (VkImageTiling) tiling, (VkImageUsageFlags) usage, (VkImageCreateFlags) flags, &props);
 	vk_VkImageFormatProperties_to(&props, &boxed);
 	vulkan_assign(out, &boxed);
 	RETURN_LONG((zend_long) result);
@@ -399,7 +399,7 @@ ZEND_FUNCTION(vkEnumerateDeviceExtensionProperties)
 	if (want) {
 		items = safe_emalloc(n ? n : 1, sizeof(*items), 0);
 	}
-	result = vkEnumerateDeviceExtensionProperties((VkPhysicalDevice) (uintptr_t) value, layer, &n, items);
+	result = vulkan_dispatch.vkEnumerateDeviceExtensionProperties((VkPhysicalDevice) (uintptr_t) value, layer, &n, items);
 	vulkan_enum_count_out(count, n);
 	if (want) {
 		vulkan_assign_extension_list(out, items, result < 0 ? 0 : n);
@@ -436,7 +436,7 @@ ZEND_FUNCTION(vkCreateDevice)
 		RETURN_THROWS();
 	}
 
-	result = vkCreateDevice((VkPhysicalDevice) (uintptr_t) value, &info, ALLOCATOR(allocator), &device);
+	result = vulkan_dispatch.vkCreateDevice((VkPhysicalDevice) (uintptr_t) value, &info, ALLOCATOR(allocator), &device);
 	vulkan_scratch_free(&scratch);
 	if (result == VK_SUCCESS) {
 		vulkan_box(&boxed, (uint64_t) (uintptr_t) device, vulkan_ce_VkDevice, Z_OBJ_P(physical));
@@ -457,7 +457,7 @@ ZEND_FUNCTION(vkDestroyDevice)
 		Z_PARAM_LONG(allocator)
 	ZEND_PARSE_PARAMETERS_END();
 
-	vkDestroyDevice((VkDevice) (uintptr_t) vulkan_or_null(device), ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroyDevice((VkDevice) (uintptr_t) vulkan_or_null(device), ALLOCATOR(allocator));
 	if (device) {
 		vulkan_release_tree(Z_OBJ_P(device));
 	}
@@ -481,7 +481,7 @@ ZEND_FUNCTION(vkGetDeviceQueue)
 		RETURN_THROWS();
 	}
 
-	vkGetDeviceQueue((VkDevice) (uintptr_t) value, (uint32_t) family, (uint32_t) index, &queue);
+	vulkan_dispatch.vkGetDeviceQueue((VkDevice) (uintptr_t) value, (uint32_t) family, (uint32_t) index, &queue);
 	vulkan_box(&boxed, (uint64_t) (uintptr_t) queue, vulkan_ce_VkQueue, Z_OBJ_P(device));
 	vulkan_assign(out, &boxed);
 }
@@ -499,7 +499,7 @@ ZEND_FUNCTION(vkDeviceWaitIdle)
 		RETURN_THROWS();
 	}
 
-	RETURN_LONG((zend_long) vkDeviceWaitIdle((VkDevice) (uintptr_t) value));
+	RETURN_LONG((zend_long) vulkan_dispatch.vkDeviceWaitIdle((VkDevice) (uintptr_t) value));
 }
 
 ZEND_FUNCTION(vkGetPhysicalDeviceFeatures2)
@@ -532,7 +532,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceFeatures2)
 	}
 	zend_hash_destroy(&visited);
 
-	vkGetPhysicalDeviceFeatures2((VkPhysicalDevice) (uintptr_t) value, &info);
+	vulkan_dispatch.vkGetPhysicalDeviceFeatures2((VkPhysicalDevice) (uintptr_t) value, &info);
 	vulkan_store_pnext_chain(Z_OBJ_P(features), &info);
 	vulkan_scratch_free(&scratch);
 }
@@ -563,7 +563,7 @@ ZEND_FUNCTION(vkGetPhysicalDeviceProperties2)
 	}
 	zend_hash_destroy(&visited);
 
-	vkGetPhysicalDeviceProperties2((VkPhysicalDevice) (uintptr_t) value, &info);
+	vulkan_dispatch.vkGetPhysicalDeviceProperties2((VkPhysicalDevice) (uintptr_t) value, &info);
 	vulkan_store_pnext_chain(Z_OBJ_P(properties), &info);
 	vulkan_scratch_free(&scratch);
 }
@@ -586,5 +586,5 @@ ZEND_FUNCTION(vkGetInstanceProcAddr)
 	}
 
 	/* PFN_vkVoidFunction as the int address; 0 is NULL, a name the loader does not know. */
-	RETURN_LONG((zend_long) (uintptr_t) vkGetInstanceProcAddr((VkInstance) (uintptr_t) value, name));
+	RETURN_LONG((zend_long) (uintptr_t) vulkan_dispatch.vkGetInstanceProcAddr((VkInstance) (uintptr_t) value, name));
 }

@@ -12,6 +12,7 @@
 #define VK_ENABLE_BETA_EXTENSIONS
 #include <vulkan/vulkan.h>
 #include "portability_subset.h"
+#include "loader.h"
 
 ZEND_BEGIN_MODULE_GLOBALS(vulkan)
 	HashTable classes; /* class entry address => HashTable* (handle value => zend_object*, not refcounted) */

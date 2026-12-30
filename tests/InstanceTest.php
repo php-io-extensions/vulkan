@@ -72,7 +72,7 @@ it('releases everything made from a destroyed device', function (): void {
 it('answers the address of a function by name, 0 for a name the loader does not know', function (): void {
     $result = vkCreateInstance(portabilityInstance(), 0, $instance);
     if ($result === VK_ERROR_INCOMPATIBLE_DRIVER) {
-        test()->markTestSkipped('No compatible Vulkan driver');
+        test()->markTestSkipped('No compatible Vulkan implementation');
     }
     expect($result)->toBe(VK_SUCCESS);
     $loader = vkGetInstanceProcAddr(null, 'vkGetInstanceProcAddr');
@@ -91,7 +91,7 @@ it('answers the address of a function by name, 0 for a name the loader does not 
 it('refuses a released instance for vkGetInstanceProcAddr', function (): void {
     $result = vkCreateInstance(portabilityInstance(), 0, $instance);
     if ($result === VK_ERROR_INCOMPATIBLE_DRIVER) {
-        test()->markTestSkipped('No compatible Vulkan driver');
+        test()->markTestSkipped('No compatible Vulkan implementation');
     }
     expect($result)->toBe(VK_SUCCESS)
         ->and(VkInstance::fromPointer($instance->pointer()))->toBe($instance);

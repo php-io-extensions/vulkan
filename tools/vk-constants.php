@@ -213,7 +213,7 @@ foreach ([
     'VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT',
 ] as $name) {
     // VK_WHOLE_SIZE is UINT64_MAX. PHP passes its signed representation back as -1.
-    $emitInt($name, $name === 'VK_WHOLE_SIZE' ? '(zend_long) VK_WHOLE_SIZE' : $name);
+    $emitInt($name, $name);
 }
 
 foreach ($extensionNames as $name) {

@@ -75,18 +75,18 @@ static void vulkan_destroy(zval *device, zval *handle, zend_long allocator, zend
 	if (handle) vulkan_release_tree(Z_OBJ_P(handle));
 }
 
-static void destroy_render_pass(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyRenderPass(device, (VkRenderPass) handle, allocator); }
-static void destroy_framebuffer(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyFramebuffer(device, (VkFramebuffer) handle, allocator); }
-static void destroy_shader(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyShaderModule(device, (VkShaderModule) handle, allocator); }
-static void destroy_layout(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyPipelineLayout(device, (VkPipelineLayout) handle, allocator); }
-static void destroy_pipeline(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyPipeline(device, (VkPipeline) handle, allocator); }
-static void destroy_set_layout(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyDescriptorSetLayout(device, (VkDescriptorSetLayout) handle, allocator); }
-static void destroy_pool(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vkDestroyDescriptorPool(device, (VkDescriptorPool) handle, allocator); }
+static void destroy_render_pass(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyRenderPass(device, (VkRenderPass) handle, allocator); }
+static void destroy_framebuffer(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyFramebuffer(device, (VkFramebuffer) handle, allocator); }
+static void destroy_shader(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyShaderModule(device, (VkShaderModule) handle, allocator); }
+static void destroy_layout(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyPipelineLayout(device, (VkPipelineLayout) handle, allocator); }
+static void destroy_pipeline(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyPipeline(device, (VkPipeline) handle, allocator); }
+static void destroy_set_layout(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyDescriptorSetLayout(device, (VkDescriptorSetLayout) handle, allocator); }
+static void destroy_pool(VkDevice device, uint64_t handle, const VkAllocationCallbacks *allocator) { vulkan_dispatch.vkDestroyDescriptorPool(device, (VkDescriptorPool) handle, allocator); }
 
 void vulkan_register_pipeline(int module_number)
 {
 	(void) module_number;
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 
 #define SETUP_HANDLE(cls) do { vulkan_ce_##cls = register_class_##cls(); vulkan_handle_setup(vulkan_ce_##cls); } while (0)
 #define SETUP_STRUCT(cls) do { vulkan_ce_##cls = register_class_##cls(); vulkan_struct_setup(vulkan_ce_##cls); } while (0)
@@ -174,42 +174,42 @@ static bool vulkan_create(zval *device, zval *info, zend_long allocator, zval *o
 static VkResult create_render_pass(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkRenderPass handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateRenderPass(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateRenderPass(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
 static VkResult create_framebuffer(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkFramebuffer handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateFramebuffer(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateFramebuffer(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
 static VkResult create_shader(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkShaderModule handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateShaderModule(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateShaderModule(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
 static VkResult create_pipeline_layout(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkPipelineLayout handle = VK_NULL_HANDLE;
-	VkResult result = vkCreatePipelineLayout(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreatePipelineLayout(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
 static VkResult create_set_layout(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkDescriptorSetLayout handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateDescriptorSetLayout(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateDescriptorSetLayout(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
 static VkResult create_pool(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkDescriptorPool handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateDescriptorPool(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateDescriptorPool(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
@@ -236,7 +236,7 @@ BIND_CREATE(vkCreateRenderPass, vulkan_ce_VkRenderPassCreateInfo, VkRenderPassCr
 static VkResult create_render_pass2(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
 	VkRenderPass handle = VK_NULL_HANDLE;
-	VkResult result = vkCreateRenderPass2(device, info, allocator, &handle);
+	VkResult result = vulkan_dispatch.vkCreateRenderPass2(device, info, allocator, &handle);
 	*out = (uint64_t) handle;
 	return result;
 }
@@ -307,7 +307,7 @@ ZEND_FUNCTION(vkResetDescriptorPool)
 	if (!vulkan_device(device, &device_value) || !vulkan_handle_value(pool, vulkan_ce_VkDescriptorPool, 2, &pool_value)) {
 		RETURN_THROWS();
 	}
-	result = vkResetDescriptorPool((VkDevice) (uintptr_t) device_value, (VkDescriptorPool) pool_value, (VkDescriptorPoolResetFlags) flags);
+	result = vulkan_dispatch.vkResetDescriptorPool((VkDevice) (uintptr_t) device_value, (VkDescriptorPool) pool_value, (VkDescriptorPoolResetFlags) flags);
 	if (result == VK_SUCCESS) {
 		vulkan_release_children(Z_OBJ_P(pool));
 	}
@@ -345,7 +345,7 @@ ZEND_FUNCTION(vkCreateGraphicsPipelines)
 	}
 	/* Vulkan writes createInfoCount handles. */
 	pipelines = (uint32_t) count ? safe_emalloc((uint32_t) count, sizeof(*pipelines), 0) : NULL;
-	result = vkCreateGraphicsPipelines((VkDevice) (uintptr_t) device_value, (VkPipelineCache) cache, (uint32_t) count, native, ALLOCATOR(allocator), pipelines);
+	result = vulkan_dispatch.vkCreateGraphicsPipelines((VkDevice) (uintptr_t) device_value, (VkPipelineCache) cache, (uint32_t) count, native, ALLOCATOR(allocator), pipelines);
 	vulkan_scratch_free(&scratch);
 	array_init_size(&arr, (uint32_t) count);
 	for (i = 0; i < (uint32_t) count; i++) {
@@ -390,7 +390,7 @@ ZEND_FUNCTION(vkCreateComputePipelines)
 	}
 	/* Vulkan writes createInfoCount handles. */
 	pipelines = (uint32_t) count ? safe_emalloc((uint32_t) count, sizeof(*pipelines), 0) : NULL;
-	result = vkCreateComputePipelines((VkDevice) (uintptr_t) device_value, (VkPipelineCache) cache, (uint32_t) count, native, ALLOCATOR(allocator), pipelines);
+	result = vulkan_dispatch.vkCreateComputePipelines((VkDevice) (uintptr_t) device_value, (VkPipelineCache) cache, (uint32_t) count, native, ALLOCATOR(allocator), pipelines);
 	vulkan_scratch_free(&scratch);
 	array_init_size(&arr, (uint32_t) count);
 	for (i = 0; i < (uint32_t) count; i++) {
@@ -431,7 +431,7 @@ ZEND_FUNCTION(vkAllocateDescriptorSets)
 		RETURN_THROWS();
 	}
 	sets = allocate.descriptorSetCount ? safe_emalloc(allocate.descriptorSetCount, sizeof(*sets), 0) : NULL;
-	result = vkAllocateDescriptorSets((VkDevice) (uintptr_t) device_value, &allocate, sets);
+	result = vulkan_dispatch.vkAllocateDescriptorSets((VkDevice) (uintptr_t) device_value, &allocate, sets);
 	pool = zend_read_property(Z_OBJCE_P(info), Z_OBJ_P(info), "descriptorPool", sizeof("descriptorPool") - 1, 0, NULL);
 	array_init_size(&arr, allocate.descriptorSetCount);
 	for (i = 0; i < allocate.descriptorSetCount; i++) {
@@ -472,6 +472,6 @@ ZEND_FUNCTION(vkUpdateDescriptorSets)
 		vulkan_scratch_free(&scratch);
 		RETURN_THROWS();
 	}
-	vkUpdateDescriptorSets((VkDevice) (uintptr_t) device_value, (uint32_t) write_count, native_writes, (uint32_t) copy_count, native_copies);
+	vulkan_dispatch.vkUpdateDescriptorSets((VkDevice) (uintptr_t) device_value, (uint32_t) write_count, native_writes, (uint32_t) copy_count, native_copies);
 	vulkan_scratch_free(&scratch);
 }

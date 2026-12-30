@@ -27,7 +27,7 @@ void vk_VkMetalSurfaceCreateInfoEXT_to(const void *raw, zval *rv) { (void) raw; 
 
 void vulkan_register_metal(int module_number)
 {
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 	vulkan_metal_ce = register_class_VkMetalSurfaceCreateInfoEXT();
 	vulkan_struct_setup(vulkan_metal_ce);
 	(void) module_number;
@@ -46,7 +46,7 @@ ZEND_FUNCTION(vkCreateMetalSurfaceEXT)
 	zval boxed;
 	ZEND_PARSE_PARAMETERS_START(4, 4) Z_PARAM_OBJECT(instance) Z_PARAM_OBJECT(info) Z_PARAM_LONG(allocator) Z_PARAM_ZVAL(out) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(instance, vulkan_ce_VkInstance, 1, &instance_value)) RETURN_THROWS();
-	create_surface = (PFN_vkCreateMetalSurfaceEXT) vkGetInstanceProcAddr((VkInstance) (uintptr_t) instance_value, "vkCreateMetalSurfaceEXT");
+	create_surface = (PFN_vkCreateMetalSurfaceEXT) vulkan_dispatch.vkGetInstanceProcAddr((VkInstance) (uintptr_t) instance_value, "vkCreateMetalSurfaceEXT");
 	if (!vulkan_proc((void (*)(void)) create_surface, "vkCreateMetalSurfaceEXT")) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_enter(Z_OBJ_P(info), NULL)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }

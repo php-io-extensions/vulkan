@@ -88,7 +88,7 @@ static bool vulkan_cmd(zval *zv, uint64_t *out)
 void vulkan_register_command(int module_number)
 {
 	(void) module_number;
-	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+	vulkan_register_calls(ext_functions);
 #define H(cls) do { vulkan_ce_##cls = register_class_##cls(); vulkan_handle_setup(vulkan_ce_##cls); } while (0)
 #define S(cls) do { vulkan_ce_##cls = register_class_##cls(); vulkan_struct_setup(vulkan_ce_##cls); } while (0)
 	H(VkCommandPool); H(VkCommandBuffer); H(VkFence); H(VkSemaphore);
@@ -123,7 +123,7 @@ ZEND_FUNCTION(vkCreateCommandPool)
 		vulkan_scratch_free(&scratch);
 		RETURN_THROWS();
 	}
-	result = vkCreateCommandPool((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &pool);
+	result = vulkan_dispatch.vkCreateCommandPool((VkDevice) (uintptr_t) device_value, &create, ALLOCATOR(allocator), &pool);
 	vulkan_scratch_free(&scratch);
 	if (result == VK_SUCCESS) vulkan_box(&boxed, (uint64_t) pool, vulkan_ce_VkCommandPool, Z_OBJ_P(device));
 	else ZVAL_NULL(&boxed);
@@ -141,7 +141,7 @@ ZEND_FUNCTION(vkDestroyCommandPool)
 	ZEND_PARSE_PARAMETERS_END();
 	pool_value = 0;
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || (pool && !vulkan_handle_value(pool, vulkan_ce_VkCommandPool, 2, &pool_value))) RETURN_THROWS();
-	vkDestroyCommandPool((VkDevice) (uintptr_t) device_value, (VkCommandPool) pool_value, ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroyCommandPool((VkDevice) (uintptr_t) device_value, (VkCommandPool) pool_value, ALLOCATOR(allocator));
 	if (pool) vulkan_release_tree(Z_OBJ_P(pool));
 }
 
@@ -167,7 +167,7 @@ ZEND_FUNCTION(vkAllocateCommandBuffers)
 	}
 	/* Vulkan writes commandBufferCount handles: the array is sized from that member. */
 	buffers = allocate.commandBufferCount ? safe_emalloc(allocate.commandBufferCount, sizeof(*buffers), 0) : NULL;
-	result = vkAllocateCommandBuffers((VkDevice) (uintptr_t) device_value, &allocate, buffers);
+	result = vulkan_dispatch.vkAllocateCommandBuffers((VkDevice) (uintptr_t) device_value, &allocate, buffers);
 	pool = zend_read_property(Z_OBJCE_P(info), Z_OBJ_P(info), "commandPool", sizeof("commandPool") - 1, 0, NULL);
 	array_init_size(&arr, allocate.commandBufferCount);
 	for (i = 0; i < allocate.commandBufferCount; i++) {
@@ -198,7 +198,7 @@ ZEND_FUNCTION(vkFreeCommandBuffers)
 		vulkan_scratch_free(&scratch);
 		RETURN_THROWS();
 	}
-	vkFreeCommandBuffers((VkDevice) (uintptr_t) device_value, (VkCommandPool) pool_value, (uint32_t) count, vulkan_command_buffers(handles, (uint32_t) count, &scratch));
+	vulkan_dispatch.vkFreeCommandBuffers((VkDevice) (uintptr_t) device_value, (VkCommandPool) pool_value, (uint32_t) count, vulkan_command_buffers(handles, (uint32_t) count, &scratch));
 	vulkan_scratch_free(&scratch);
 	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(list), item) {
 		if (i++ == (uint32_t) count) break;
@@ -221,7 +221,7 @@ ZEND_FUNCTION(vkBeginCommandBuffer)
 	if (!vulkan_arg_struct(info, vulkan_ce_VkCommandBufferBeginInfo, vk_VkCommandBufferBeginInfo_from, &begin, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	result = vkBeginCommandBuffer((VkCommandBuffer) (uintptr_t) command_value, &begin);
+	result = vulkan_dispatch.vkBeginCommandBuffer((VkCommandBuffer) (uintptr_t) command_value, &begin);
 	vulkan_scratch_free(&scratch);
 	RETURN_LONG((zend_long) result);
 }
@@ -231,7 +231,7 @@ ZEND_FUNCTION(vkEndCommandBuffer)
 	zval *command; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_OBJECT(command) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	RETURN_LONG((zend_long) vkEndCommandBuffer((VkCommandBuffer) (uintptr_t) value));
+	RETURN_LONG((zend_long) vulkan_dispatch.vkEndCommandBuffer((VkCommandBuffer) (uintptr_t) value));
 }
 
 ZEND_FUNCTION(vkResetCommandBuffer)
@@ -239,7 +239,7 @@ ZEND_FUNCTION(vkResetCommandBuffer)
 	zval *command; zend_long flags; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(2, 2) Z_PARAM_OBJECT(command) Z_PARAM_LONG(flags) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	RETURN_LONG((zend_long) vkResetCommandBuffer((VkCommandBuffer) (uintptr_t) value, (VkCommandBufferResetFlags) flags));
+	RETURN_LONG((zend_long) vulkan_dispatch.vkResetCommandBuffer((VkCommandBuffer) (uintptr_t) value, (VkCommandBufferResetFlags) flags));
 }
 
 ZEND_FUNCTION(vkCmdBeginRenderPass)
@@ -250,7 +250,7 @@ ZEND_FUNCTION(vkCmdBeginRenderPass)
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_struct(info, vulkan_ce_VkRenderPassBeginInfo, vk_VkRenderPassBeginInfo_from, &begin, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdBeginRenderPass((VkCommandBuffer) (uintptr_t) value, &begin, (VkSubpassContents) contents);
+	vulkan_dispatch.vkCmdBeginRenderPass((VkCommandBuffer) (uintptr_t) value, &begin, (VkSubpassContents) contents);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -259,7 +259,7 @@ ZEND_FUNCTION(vkCmdEndRenderPass)
 	zval *command; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_OBJECT(command) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	vkCmdEndRenderPass((VkCommandBuffer) (uintptr_t) value);
+	vulkan_dispatch.vkCmdEndRenderPass((VkCommandBuffer) (uintptr_t) value);
 }
 
 ZEND_FUNCTION(vkCmdBindPipeline)
@@ -267,7 +267,7 @@ ZEND_FUNCTION(vkCmdBindPipeline)
 	zval *command, *pipeline; zend_long bind; uint64_t command_value, pipeline_value;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(command) Z_PARAM_LONG(bind) Z_PARAM_OBJECT(pipeline) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(pipeline, vulkan_ce_VkPipeline, 3, &pipeline_value)) RETURN_THROWS();
-	vkCmdBindPipeline((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineBindPoint) bind, (VkPipeline) pipeline_value);
+	vulkan_dispatch.vkCmdBindPipeline((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineBindPoint) bind, (VkPipeline) pipeline_value);
 }
 
 ZEND_FUNCTION(vkCmdSetViewport)
@@ -277,7 +277,7 @@ ZEND_FUNCTION(vkCmdSetViewport)
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(list, count, 3, 4, vulkan_ce_VkViewport, sizeof(VkViewport), vk_VkViewport_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdSetViewport((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdSetViewport((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -288,7 +288,7 @@ ZEND_FUNCTION(vkCmdSetScissor)
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(list, count, 3, 4, vulkan_ce_VkRect2D, sizeof(VkRect2D), vk_VkRect2D_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdSetScissor((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdSetScissor((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -297,7 +297,7 @@ ZEND_FUNCTION(vkCmdSetStencilReference)
 	zval *command; zend_long face, reference; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(command) Z_PARAM_LONG(face) Z_PARAM_LONG(reference) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	vkCmdSetStencilReference((VkCommandBuffer) (uintptr_t) value, (VkStencilFaceFlags) face, (uint32_t) reference);
+	vulkan_dispatch.vkCmdSetStencilReference((VkCommandBuffer) (uintptr_t) value, (VkStencilFaceFlags) face, (uint32_t) reference);
 }
 
 ZEND_FUNCTION(vkCmdBindVertexBuffers)
@@ -310,7 +310,7 @@ ZEND_FUNCTION(vkCmdBindVertexBuffers)
 		|| !vulkan_arg_u64s(offsets, count, 3, 5, &device_offsets, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdBindVertexBuffers((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, (const VkBuffer *) handles, (const VkDeviceSize *) device_offsets);
+	vulkan_dispatch.vkCmdBindVertexBuffers((VkCommandBuffer) (uintptr_t) value, (uint32_t) first, (uint32_t) count, (const VkBuffer *) handles, (const VkDeviceSize *) device_offsets);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -319,7 +319,7 @@ ZEND_FUNCTION(vkCmdBindIndexBuffer)
 	zval *command, *buffer; zend_long offset, index_type; uint64_t command_value, buffer_value;
 	ZEND_PARSE_PARAMETERS_START(4, 4) Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(buffer) Z_PARAM_LONG(offset) Z_PARAM_LONG(index_type) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value)) RETURN_THROWS();
-	vkCmdBindIndexBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (VkIndexType) index_type);
+	vulkan_dispatch.vkCmdBindIndexBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (VkIndexType) index_type);
 }
 
 ZEND_FUNCTION(vkCmdBindDescriptorSets)
@@ -336,7 +336,7 @@ ZEND_FUNCTION(vkCmdBindDescriptorSets)
 		|| !vulkan_arg_u32s(offsets, offset_count, 7, 8, &dynamic, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdBindDescriptorSets((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineBindPoint) bind, (VkPipelineLayout) layout_value, (uint32_t) first, (uint32_t) set_count, (const VkDescriptorSet *) handles, (uint32_t) offset_count, dynamic);
+	vulkan_dispatch.vkCmdBindDescriptorSets((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineBindPoint) bind, (VkPipelineLayout) layout_value, (uint32_t) first, (uint32_t) set_count, (const VkDescriptorSet *) handles, (uint32_t) offset_count, dynamic);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -363,7 +363,7 @@ ZEND_FUNCTION(vkCmdPushConstants)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(layout, vulkan_ce_VkPipelineLayout, 2, &layout_value)) RETURN_THROWS();
 	if (!vulkan_arg_data(values, address, (uint32_t) size, 6, &raw)) RETURN_THROWS();
-	vkCmdPushConstants((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineLayout) layout_value, (VkShaderStageFlags) stage, (uint32_t) offset, (uint32_t) size, raw);
+	vulkan_dispatch.vkCmdPushConstants((VkCommandBuffer) (uintptr_t) command_value, (VkPipelineLayout) layout_value, (VkShaderStageFlags) stage, (uint32_t) offset, (uint32_t) size, raw);
 }
 
 ZEND_FUNCTION(vkCmdDraw)
@@ -371,7 +371,7 @@ ZEND_FUNCTION(vkCmdDraw)
 	zval *command; zend_long a, b, c, d; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(5, 5) Z_PARAM_OBJECT(command) Z_PARAM_LONG(a) Z_PARAM_LONG(b) Z_PARAM_LONG(c) Z_PARAM_LONG(d) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	vkCmdDraw((VkCommandBuffer) (uintptr_t) value, (uint32_t) a, (uint32_t) b, (uint32_t) c, (uint32_t) d);
+	vulkan_dispatch.vkCmdDraw((VkCommandBuffer) (uintptr_t) value, (uint32_t) a, (uint32_t) b, (uint32_t) c, (uint32_t) d);
 }
 
 ZEND_FUNCTION(vkCmdDrawIndirect)
@@ -379,7 +379,7 @@ ZEND_FUNCTION(vkCmdDrawIndirect)
 	zval *command, *buffer; zend_long offset, count, stride; uint64_t value, buffer_value;
 	ZEND_PARSE_PARAMETERS_START(5, 5) Z_PARAM_OBJECT(command) Z_PARAM_OBJECT(buffer) Z_PARAM_LONG(offset) Z_PARAM_LONG(count) Z_PARAM_LONG(stride) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value)) RETURN_THROWS();
-	vkCmdDrawIndirect((VkCommandBuffer) (uintptr_t) value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (uint32_t) count, (uint32_t) stride);
+	vulkan_dispatch.vkCmdDrawIndirect((VkCommandBuffer) (uintptr_t) value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (uint32_t) count, (uint32_t) stride);
 }
 
 ZEND_FUNCTION(vkCmdExecuteCommands)
@@ -391,7 +391,7 @@ ZEND_FUNCTION(vkCmdExecuteCommands)
 	if (!vulkan_arg_handles(list, count, 2, 3, vulkan_ce_VkCommandBuffer, &handles, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdExecuteCommands((VkCommandBuffer) (uintptr_t) value, (uint32_t) count, vulkan_command_buffers(handles, (uint32_t) count, &scratch));
+	vulkan_dispatch.vkCmdExecuteCommands((VkCommandBuffer) (uintptr_t) value, (uint32_t) count, vulkan_command_buffers(handles, (uint32_t) count, &scratch));
 	vulkan_scratch_free(&scratch);
 }
 
@@ -400,7 +400,7 @@ ZEND_FUNCTION(vkCmdDispatch)
 	zval *command; zend_long x, y, z; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(4, 4) Z_PARAM_OBJECT(command) Z_PARAM_LONG(x) Z_PARAM_LONG(y) Z_PARAM_LONG(z) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	vkCmdDispatch((VkCommandBuffer) (uintptr_t) value, (uint32_t) x, (uint32_t) y, (uint32_t) z);
+	vulkan_dispatch.vkCmdDispatch((VkCommandBuffer) (uintptr_t) value, (uint32_t) x, (uint32_t) y, (uint32_t) z);
 }
 
 /* The extension commands take a VkCommandBuffer, not a VkDevice: the device is the end of its parent chain (command buffer -> pool -> device).
@@ -419,7 +419,7 @@ static PFN_vkVoidFunction vulkan_cmd_proc(zval *command, const char *name)
 	if (walk != NULL && walk->ce == vulkan_ce_VkDevice) {
 		ZVAL_OBJ(&device, walk);
 		if (!vulkan_handle_value(&device, vulkan_ce_VkDevice, 0, &value)) return NULL;
-		fn = vkGetDeviceProcAddr((VkDevice) (uintptr_t) value, name);
+		fn = vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) value, name);
 	}
 	return vulkan_proc((void (*)(void)) fn, name) ? fn : NULL;
 }
@@ -459,7 +459,7 @@ ZEND_FUNCTION(vkCmdDrawIndexed)
 	zval *command; zend_long a, b, c, d, e; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(6, 6) Z_PARAM_OBJECT(command) Z_PARAM_LONG(a) Z_PARAM_LONG(b) Z_PARAM_LONG(c) Z_PARAM_LONG(d) Z_PARAM_LONG(e) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &value)) RETURN_THROWS();
-	vkCmdDrawIndexed((VkCommandBuffer) (uintptr_t) value, (uint32_t) a, (uint32_t) b, (uint32_t) c, (int32_t) d, (uint32_t) e);
+	vulkan_dispatch.vkCmdDrawIndexed((VkCommandBuffer) (uintptr_t) value, (uint32_t) a, (uint32_t) b, (uint32_t) c, (int32_t) d, (uint32_t) e);
 }
 
 ZEND_FUNCTION(vkCmdClearAttachments)
@@ -472,7 +472,7 @@ ZEND_FUNCTION(vkCmdClearAttachments)
 		|| !vulkan_arg_structs(rects, rc, 4, 5, vulkan_ce_VkClearRect, sizeof(VkClearRect), vk_VkClearRect_from, &r, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdClearAttachments((VkCommandBuffer) (uintptr_t) value, (uint32_t) ac, a, (uint32_t) rc, r);
+	vulkan_dispatch.vkCmdClearAttachments((VkCommandBuffer) (uintptr_t) value, (uint32_t) ac, a, (uint32_t) rc, r);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -488,7 +488,7 @@ ZEND_FUNCTION(vkCmdClearColorImage)
 		|| !vulkan_arg_structs(ranges, count, 5, 6, vulkan_ce_VkImageSubresourceRange, sizeof(VkImageSubresourceRange), vk_VkImageSubresourceRange_from, &items, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdClearColorImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) image_value, (VkImageLayout) layout, &clear, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdClearColorImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) image_value, (VkImageLayout) layout, &clear, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -502,7 +502,7 @@ ZEND_FUNCTION(vkCmdCopyBuffer)
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(source, vulkan_ce_VkBuffer, 2, &source_value) || !vulkan_handle_value(destination, vulkan_ce_VkBuffer, 3, &destination_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(regions, count, 4, 5, vulkan_ce_VkBufferCopy, sizeof(VkBufferCopy), vk_VkBufferCopy_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdCopyBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) source_value, (VkBuffer) destination_value, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdCopyBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) source_value, (VkBuffer) destination_value, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -516,7 +516,7 @@ ZEND_FUNCTION(vkCmdCopyBufferToImage)
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value) || !vulkan_handle_value(image, vulkan_ce_VkImage, 3, &image_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(regions, count, 5, 6, vulkan_ce_VkBufferImageCopy, sizeof(VkBufferImageCopy), vk_VkBufferImageCopy_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdCopyBufferToImage((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkImage) image_value, (VkImageLayout) layout, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdCopyBufferToImage((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkImage) image_value, (VkImageLayout) layout, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -530,7 +530,7 @@ ZEND_FUNCTION(vkCmdCopyImageToBuffer)
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(image, vulkan_ce_VkImage, 2, &image_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 4, &buffer_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(regions, count, 5, 6, vulkan_ce_VkBufferImageCopy, sizeof(VkBufferImageCopy), vk_VkBufferImageCopy_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdCopyImageToBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkImage) image_value, (VkImageLayout) layout, (VkBuffer) buffer_value, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdCopyImageToBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkImage) image_value, (VkImageLayout) layout, (VkBuffer) buffer_value, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -543,7 +543,7 @@ ZEND_FUNCTION(vkCmdUpdateBuffer)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(buffer, vulkan_ce_VkBuffer, 2, &buffer_value)) RETURN_THROWS();
 	if (!vulkan_arg_data(data, address, (size_t) size, 5, &raw)) RETURN_THROWS();
-	vkCmdUpdateBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (VkDeviceSize) size, raw);
+	vulkan_dispatch.vkCmdUpdateBuffer((VkCommandBuffer) (uintptr_t) command_value, (VkBuffer) buffer_value, (VkDeviceSize) offset, (VkDeviceSize) size, raw);
 }
 
 /* The 1.4 host copy commands come from vkGetDeviceProcAddr, so the extension loads on a Vulkan 1.3 loader too. */
@@ -554,7 +554,7 @@ ZEND_FUNCTION(vkCopyMemoryToImage)
 		Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(info)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
-	copy = (PFN_vkCopyMemoryToImage) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkCopyMemoryToImage");
+	copy = (PFN_vkCopyMemoryToImage) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkCopyMemoryToImage");
 	if (!vulkan_proc((void (*)(void)) copy, "vkCopyMemoryToImage")) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_struct(info, vulkan_ce_VkCopyMemoryToImageInfo, vk_VkCopyMemoryToImageInfo_from, &raw, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
@@ -571,7 +571,7 @@ ZEND_FUNCTION(vkCopyImageToMemory)
 		Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(info)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
-	copy = (PFN_vkCopyImageToMemory) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkCopyImageToMemory");
+	copy = (PFN_vkCopyImageToMemory) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkCopyImageToMemory");
 	if (!vulkan_proc((void (*)(void)) copy, "vkCopyImageToMemory")) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_struct(info, vulkan_ce_VkCopyImageToMemoryInfo, vk_VkCopyImageToMemoryInfo_from, &raw, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
@@ -600,7 +600,7 @@ ZEND_FUNCTION(vkTransitionImageLayout)
 		Z_PARAM_OBJECT(device) Z_PARAM_LONG(count) Z_PARAM_ZVAL(transitions)
 	ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
-	transition = (PFN_vkTransitionImageLayout) vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkTransitionImageLayout");
+	transition = (PFN_vkTransitionImageLayout) vulkan_dispatch.vkGetDeviceProcAddr((VkDevice) (uintptr_t) device_value, "vkTransitionImageLayout");
 	if (!vulkan_proc((void (*)(void)) transition, "vkTransitionImageLayout")) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(transitions, count, 2, 3, vulkan_ce_VkHostImageLayoutTransitionInfo, sizeof(VkHostImageLayoutTransitionInfo), vk_VkHostImageLayoutTransitionInfo_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
@@ -619,7 +619,7 @@ ZEND_FUNCTION(vkCmdCopyImage)
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(src, vulkan_ce_VkImage, 2, &src_value) || !vulkan_handle_value(dst, vulkan_ce_VkImage, 4, &dst_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(regions, count, 6, 7, vulkan_ce_VkImageCopy, sizeof(VkImageCopy), vk_VkImageCopy_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdCopyImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) src_value, (VkImageLayout) src_layout, (VkImage) dst_value, (VkImageLayout) dst_layout, (uint32_t) count, items);
+	vulkan_dispatch.vkCmdCopyImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) src_value, (VkImageLayout) src_layout, (VkImage) dst_value, (VkImageLayout) dst_layout, (uint32_t) count, items);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -633,7 +633,7 @@ ZEND_FUNCTION(vkCmdBlitImage)
 	if (!vulkan_cmd(command, &command_value) || !vulkan_handle_value(src, vulkan_ce_VkImage, 2, &src_value) || !vulkan_handle_value(dst, vulkan_ce_VkImage, 4, &dst_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(regions, count, 6, 7, vulkan_ce_VkImageBlit, sizeof(VkImageBlit), vk_VkImageBlit_from, &items, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	vkCmdBlitImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) src_value, (VkImageLayout) src_layout, (VkImage) dst_value, (VkImageLayout) dst_layout, (uint32_t) count, items, (VkFilter) filter);
+	vulkan_dispatch.vkCmdBlitImage((VkCommandBuffer) (uintptr_t) command_value, (VkImage) src_value, (VkImageLayout) src_layout, (VkImage) dst_value, (VkImageLayout) dst_layout, (uint32_t) count, items, (VkFilter) filter);
 	vulkan_scratch_free(&scratch);
 }
 
@@ -653,7 +653,7 @@ ZEND_FUNCTION(vkCmdPipelineBarrier)
 		|| !vulkan_arg_structs(images, image_count, 9, 10, vulkan_ce_VkImageMemoryBarrier, sizeof(VkImageMemoryBarrier), vk_VkImageMemoryBarrier_from, &image_items, &scratch)) {
 		vulkan_scratch_free(&scratch); RETURN_THROWS();
 	}
-	vkCmdPipelineBarrier((VkCommandBuffer) (uintptr_t) value, (VkPipelineStageFlags) src_stage, (VkPipelineStageFlags) dst_stage, (VkDependencyFlags) flags,
+	vulkan_dispatch.vkCmdPipelineBarrier((VkCommandBuffer) (uintptr_t) value, (VkPipelineStageFlags) src_stage, (VkPipelineStageFlags) dst_stage, (VkDependencyFlags) flags,
 		(uint32_t) memory_count, globals, (uint32_t) buffer_count, buffer_items, (uint32_t) image_count, image_items);
 	vulkan_scratch_free(&scratch);
 }
@@ -667,7 +667,7 @@ ZEND_FUNCTION(vkQueueSubmit)
 	if (fence && !vulkan_handle_value(fence, vulkan_ce_VkFence, 4, &fence_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_structs(submits, count, 2, 3, vulkan_ce_VkSubmitInfo, sizeof(VkSubmitInfo), vk_VkSubmitInfo_from, &infos, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	result = vkQueueSubmit((VkQueue) (uintptr_t) queue_value, (uint32_t) count, infos, (VkFence) fence_value);
+	result = vulkan_dispatch.vkQueueSubmit((VkQueue) (uintptr_t) queue_value, (uint32_t) count, infos, (VkFence) fence_value);
 	vulkan_scratch_free(&scratch);
 	RETURN_LONG((zend_long) result);
 }
@@ -677,7 +677,7 @@ ZEND_FUNCTION(vkQueueWaitIdle)
 	zval *queue; uint64_t value;
 	ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_OBJECT(queue) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(queue, vulkan_ce_VkQueue, 1, &value)) RETURN_THROWS();
-	RETURN_LONG((zend_long) vkQueueWaitIdle((VkQueue) (uintptr_t) value));
+	RETURN_LONG((zend_long) vulkan_dispatch.vkQueueWaitIdle((VkQueue) (uintptr_t) value));
 }
 
 static bool vulkan_sync_create(zval *device, zval *info, zend_long allocator, zval *out, zend_class_entry *info_ce, vulkan_from_fn from, size_t size, VkResult (*create)(VkDevice, const void *, const VkAllocationCallbacks *, uint64_t *), zend_class_entry *out_ce, VkResult *result_out)
@@ -697,11 +697,11 @@ static bool vulkan_sync_create(zval *device, zval *info, zend_long allocator, zv
 
 static VkResult create_fence(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
-	VkFence handle = VK_NULL_HANDLE; VkResult result = vkCreateFence(device, info, allocator, &handle); *out = (uint64_t) handle; return result;
+	VkFence handle = VK_NULL_HANDLE; VkResult result = vulkan_dispatch.vkCreateFence(device, info, allocator, &handle); *out = (uint64_t) handle; return result;
 }
 static VkResult create_semaphore(VkDevice device, const void *info, const VkAllocationCallbacks *allocator, uint64_t *out)
 {
-	VkSemaphore handle = VK_NULL_HANDLE; VkResult result = vkCreateSemaphore(device, info, allocator, &handle); *out = (uint64_t) handle; return result;
+	VkSemaphore handle = VK_NULL_HANDLE; VkResult result = vulkan_dispatch.vkCreateSemaphore(device, info, allocator, &handle); *out = (uint64_t) handle; return result;
 }
 
 ZEND_FUNCTION(vkCreateFence)
@@ -718,7 +718,7 @@ ZEND_FUNCTION(vkDestroyFence)
 	zval *device, *fence; zend_long allocator; uint64_t device_value, fence_value = 0;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT_OR_NULL(fence) Z_PARAM_LONG(allocator) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || (fence && !vulkan_handle_value(fence, vulkan_ce_VkFence, 2, &fence_value))) RETURN_THROWS();
-	vkDestroyFence((VkDevice) (uintptr_t) device_value, (VkFence) fence_value, ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroyFence((VkDevice) (uintptr_t) device_value, (VkFence) fence_value, ALLOCATOR(allocator));
 	if (fence) vulkan_release_tree(Z_OBJ_P(fence));
 }
 
@@ -727,7 +727,7 @@ ZEND_FUNCTION(vkGetFenceStatus)
 	zval *device, *fence; uint64_t device_value, fence_value;
 	ZEND_PARSE_PARAMETERS_START(2, 2) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT(fence) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || !vulkan_handle_value(fence, vulkan_ce_VkFence, 2, &fence_value)) RETURN_THROWS();
-	RETURN_LONG((zend_long) vkGetFenceStatus((VkDevice) (uintptr_t) device_value, (VkFence) fence_value));
+	RETURN_LONG((zend_long) vulkan_dispatch.vkGetFenceStatus((VkDevice) (uintptr_t) device_value, (VkFence) fence_value));
 }
 
 ZEND_FUNCTION(vkResetFences)
@@ -737,7 +737,7 @@ ZEND_FUNCTION(vkResetFences)
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_handles(fences, count, 2, 3, vulkan_ce_VkFence, &handles, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	RETVAL_LONG((zend_long) vkResetFences((VkDevice) (uintptr_t) device_value, (uint32_t) count, (const VkFence *) handles));
+	RETVAL_LONG((zend_long) vulkan_dispatch.vkResetFences((VkDevice) (uintptr_t) device_value, (uint32_t) count, (const VkFence *) handles));
 	vulkan_scratch_free(&scratch);
 }
 
@@ -748,7 +748,7 @@ ZEND_FUNCTION(vkWaitForFences)
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value)) RETURN_THROWS();
 	vulkan_scratch_init(&scratch);
 	if (!vulkan_arg_handles(fences, count, 2, 3, vulkan_ce_VkFence, &handles, &scratch)) { vulkan_scratch_free(&scratch); RETURN_THROWS(); }
-	RETVAL_LONG((zend_long) vkWaitForFences((VkDevice) (uintptr_t) device_value, (uint32_t) count, (const VkFence *) handles, wait_all ? VK_TRUE : VK_FALSE, (uint64_t) timeout));
+	RETVAL_LONG((zend_long) vulkan_dispatch.vkWaitForFences((VkDevice) (uintptr_t) device_value, (uint32_t) count, (const VkFence *) handles, wait_all ? VK_TRUE : VK_FALSE, (uint64_t) timeout));
 	vulkan_scratch_free(&scratch);
 }
 
@@ -766,6 +766,6 @@ ZEND_FUNCTION(vkDestroySemaphore)
 	zval *device, *semaphore; zend_long allocator; uint64_t device_value, semaphore_value = 0;
 	ZEND_PARSE_PARAMETERS_START(3, 3) Z_PARAM_OBJECT(device) Z_PARAM_OBJECT_OR_NULL(semaphore) Z_PARAM_LONG(allocator) ZEND_PARSE_PARAMETERS_END();
 	if (!vulkan_handle_value(device, vulkan_ce_VkDevice, 1, &device_value) || (semaphore && !vulkan_handle_value(semaphore, vulkan_ce_VkSemaphore, 2, &semaphore_value))) RETURN_THROWS();
-	vkDestroySemaphore((VkDevice) (uintptr_t) device_value, (VkSemaphore) semaphore_value, ALLOCATOR(allocator));
+	vulkan_dispatch.vkDestroySemaphore((VkDevice) (uintptr_t) device_value, (VkSemaphore) semaphore_value, ALLOCATOR(allocator));
 	if (semaphore) vulkan_release_tree(Z_OBJ_P(semaphore));
 }

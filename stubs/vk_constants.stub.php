@@ -5028,7 +5028,7 @@ const VK_API_VERSION_1_1 = UNKNOWN;
 
 /**
  * @var int
- * @cvalue (zend_long) VK_WHOLE_SIZE
+ * @cvalue VK_WHOLE_SIZE
  */
 const VK_WHOLE_SIZE = UNKNOWN;
 

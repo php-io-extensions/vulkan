@@ -14,7 +14,7 @@ if test "$PHP_VULKAN" != "no"; then
   if test "$PHP_VULKAN_PROBES" != "no"; then
     AC_DEFINE([VULKAN_PROBES], [1], [Kept refusal sites can be turned off through env VULKAN_PROBE_OFF])
   fi
-  PKG_CHECK_MODULES([VULKAN], [vulkan >= 1.3])
+  AC_ARG_VAR([VULKAN_CFLAGS], [include flags for Vulkan headers])
   PHP_EVAL_INCLINE([$VULKAN_CFLAGS])
 
   dnl stubs/vk_constants.stub.php is generated from vulkan_core.h header 309 (1.4.309): an
@@ -33,17 +33,9 @@ if test "$PHP_VULKAN" != "no"; then
     [AC_MSG_RESULT([no])
      AC_MSG_ERROR([ext-vulkan needs Vulkan headers 1.4.309 or newer: Debian Trixie libvulkan-dev, Homebrew vulkan-headers, or KhronosGroup/Vulkan-Headers installed over an older distribution header])])
   CPPFLAGS=$vulkan_saved_CPPFLAGS
-  PHP_EVAL_LIBLINE([$VULKAN_LIBS], [VULKAN_SHARED_LIBADD])
-  dnl Compiled into PHP, the flags PHP_EVAL_LIBLINE drops (a static library's -framework
-  dnl pairs and -Wl, flags on macOS) join PHP's program link line.
-  if test "$ext_shared" != "yes"; then
-    for vulkan_flag in $VULKAN_LIBS; do
-      case $vulkan_flag in
-        -l*|-L*|-pthread) ;;
-        *) EXTRA_LDFLAGS_PROGRAM="$EXTRA_LDFLAGS_PROGRAM $vulkan_flag" ;;
-      esac
-    done
-  fi
+  case $host_os in
+    linux*) PHP_ADD_LIBRARY([dl],, [VULKAN_SHARED_LIBADD]) ;;
+  esac
 
   VULKAN_SOURCES="src/vulkan.c src/runtime.c src/structs.c src/vk_instance.c src/vk_memory.c src/vk_pipeline.c src/vk_command.c src/vk_surface.c src/vk_external.c"
   VULKAN_CFLAGS_EXTRA="-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1"

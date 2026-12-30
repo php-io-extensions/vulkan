@@ -959,7 +959,11 @@ bool vulkan_proc(void (*fn)(void), const char *name)
 	 * vkGet*ProcAddr: NULL when its extension is not enabled or the device's Vulkan version is older, and calling NULL
 	 * is a crash. */
 	if (!VULKAN_PROBE_OFF("vulkan-no-proc") && fn == NULL) {
-		zend_throw_error(NULL, "%s(): the loader has no %s here: its extension is not enabled, or the device's Vulkan version is older", name, name); /* binding:vulkan-no-proc */
+		if (!vulkan_dispatch.vkGetInstanceProcAddr) {
+			zend_throw_error(NULL, "%s(): Vulkan loader missing or incomplete", name); /* binding:vulkan-no-proc */
+		} else {
+			zend_throw_error(NULL, "%s(): the loader has no %s here: its extension is not enabled, or the device's Vulkan version is older", name, name); /* binding:vulkan-no-proc */
+		}
 		return false;
 	}
 
