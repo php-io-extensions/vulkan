@@ -38,7 +38,8 @@
     "vulkan-bytes-length": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/BytesLengthTest.php"},
     "vulkan-null-dispatchable": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullDispatchableTest.php"},
     "vulkan-no-proc": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NoProcTest.php"},
-    "vulkan-null-address": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullAddressTest.php"}
+    "vulkan-null-address": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullAddressTest.php"},
+    "vulkan-handle-width": {"kind": "refusal","outcome": 1,"probe": "tests/Probes/HandleWidthTest.php"}
   },
   "typemap": {
     "VkAllocationCallbacks*": ["int"],

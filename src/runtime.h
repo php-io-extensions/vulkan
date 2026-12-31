@@ -150,8 +150,8 @@ void vulkan_init_nested(zend_object *obj, const char *name, zend_class_entry *ce
 		vulkan_handle *handle; \
 		ZEND_PARSE_PARAMETERS_NONE(); \
 		handle = vulkan_handle_from(Z_OBJ_P(ZEND_THIS)); \
-		if (handle->value > ZEND_ULONG_MAX) { \
-			zend_throw_error(NULL, "%s handle does not fit a PHP integer", #cls); \
+		if (!VULKAN_PROBE_OFF("vulkan-handle-width") && handle->value > ZEND_ULONG_MAX) { \
+			zend_throw_error(NULL, "%s handle does not fit a PHP integer", #cls); /* binding:vulkan-handle-width */ \
 			RETURN_THROWS(); \
 		} \
 		RETURN_LONG((zend_long) handle->value); \
