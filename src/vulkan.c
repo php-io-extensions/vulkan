@@ -17,12 +17,21 @@ static void *loader;
 static void vulkan_open_loader(void)
 {
     const char *path = getenv("VULKAN_LOADER_PATH");
+    if (path && *path) {
+        loader = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    } else {
+        /* dyld does not search Homebrew's prefix for a bare name. */
+        static const char *const names[] = {
 #ifdef __APPLE__
-    if (!path || !*path) path = "libvulkan.1.dylib";
+            "libvulkan.1.dylib", "/opt/homebrew/lib/libvulkan.1.dylib", "/usr/local/lib/libvulkan.1.dylib",
 #else
-    if (!path || !*path) path = "libvulkan.so.1";
+            "libvulkan.so.1",
 #endif
-    loader = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        };
+        for (size_t i = 0; !loader && i < sizeof(names) / sizeof(*names); ++i) {
+            loader = dlopen(names[i], RTLD_NOW | RTLD_LOCAL);
+        }
+    }
     if (!loader) return;
 
 #define VK_LOAD(name) if (!(vulkan_dispatch.name = (PFN_##name)dlsym(loader, #name))) goto missing;

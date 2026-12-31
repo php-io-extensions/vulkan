@@ -39,4 +39,4 @@ An extension command whose `vkGet*ProcAddr` answer is `NULL` is refused with `Er
 | `vulkan-no-proc` | `Error` | an extension command with no proc address | `tests/Probes/NoProcTest.php` |
 
 `bindings.json` lists the sites, the marshal helpers, the glue and the typemap. Probes run on a build configured with `--enable-vulkan-probes` (`VULKAN_CONFIGURE=--enable-vulkan-probes ./install-macos.sh`); the `VULKAN_PROBE_OFF` environment variable switches one site off in a child process.
-The loader opens at module startup from VULKAN_LOADER_PATH or the platform soname. If a required entry point is missing, the module loads and the existing null-procedure check reports the unavailable call.
+The loader opens at module startup from VULKAN_LOADER_PATH or the platform soname; on macOS, where dyld does not search Homebrew's prefix for a bare name, `/opt/homebrew/lib` and then `/usr/local/lib` are tried after it. If a required entry point is missing, the module loads and the existing null-procedure check reports the unavailable call.
