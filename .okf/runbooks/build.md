@@ -33,7 +33,9 @@ Pi: the Mac tree is authoritative. Copy with `fnk` (`COPYFILE_DISABLE=1 tar --no
 
 # Test
 
-On hosted macOS runners, both CI and the tap select Mesa Lavapipe through `scripts/ci-lavapipe.sh`. The script checks the implementation with `vulkaninfo --summary` and sets `VK_DRIVER_FILES` for later steps. Hardware tests still run on a local Mac using MoltenVK. Mesa and vulkan-tools are test dependencies only.
+The [workflow](../../.github/workflows/ci.yml) runs one job per system, and each job builds and tests every PHP of that system: Trixie, Noble and Resolute on x86, Arm64 and 32 (ARMv7) through `.github/scripts/linux-cells.sh`, and Sequoia, Tahoe and Golden Gate through `.github/scripts/cells.sh`. Noble gets the pinned 1.4.309 headers. CI does not run `tests/Probes`.
+
+On macOS runners, both CI and the tap select Mesa Lavapipe through `scripts/ci-lavapipe.sh`. The script checks the implementation with `vulkaninfo --summary` and sets `VK_DRIVER_FILES` for later steps. Hardware tests still run on a local Mac using MoltenVK. Mesa and vulkan-tools are test dependencies only.
 
 Pest 5, `composer install`, then `php -d memory_limit=128M vendor/bin/pest`.
 

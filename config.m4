@@ -15,6 +15,19 @@ if test "$PHP_VULKAN" != "no"; then
     AC_DEFINE([VULKAN_PROBES], [1], [Kept refusal sites can be turned off through env VULKAN_PROBE_OFF])
   fi
   AC_ARG_VAR([VULKAN_CFLAGS], [include flags for Vulkan headers])
+  dnl Apple's compiler does not search Homebrew's prefix by itself.
+  case $host_os in
+    darwin*)
+      if test -z "$VULKAN_CFLAGS"; then
+        for vulkan_prefix in /opt/homebrew /usr/local; do
+          if test -f "$vulkan_prefix/opt/vulkan-headers/include/vulkan/vulkan.h"; then
+            VULKAN_CFLAGS="-I$vulkan_prefix/opt/vulkan-headers/include"
+            break
+          fi
+        done
+      fi
+      ;;
+  esac
   PHP_EVAL_INCLINE([$VULKAN_CFLAGS])
 
   dnl stubs/vk_constants.stub.php is generated from vulkan_core.h header 309 (1.4.309): an
